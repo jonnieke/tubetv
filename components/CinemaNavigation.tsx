@@ -198,7 +198,7 @@ export default function CinemaNavigation(props: Props) {
                   ? 'Active 24H Pass — Click to upgrade to Weekly or Monthly'
                   : `Active ${activePass.tier.toUpperCase()} Pass — Click to manage`
               }
-              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-emerald-400/60 bg-gradient-to-r from-emerald-950/90 to-teal-950/90 px-3 py-1.5 text-xs font-bold text-emerald-200 shadow-md shadow-emerald-950/50 hover:border-emerald-300 hover:text-white transition-all cursor-pointer"
+              className="tubetv-pass-pill tubetv-pass-pill-active inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-emerald-400/60 bg-gradient-to-r from-emerald-950/90 to-teal-950/90 px-3 py-1.5 text-xs font-bold text-emerald-200 shadow-md shadow-emerald-950/50 hover:border-emerald-300 hover:text-white transition-all cursor-pointer"
             >
               <CheckCircle2 size={13} className="text-emerald-400" />
               <span>
@@ -217,7 +217,7 @@ export default function CinemaNavigation(props: Props) {
                 }
               }}
               title={passCopy.navPillTitle}
-              className="relative inline-flex shrink-0 whitespace-nowrap items-center gap-1 sm:gap-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 font-bold text-xs px-2.5 sm:px-3.5 py-1.5 shadow-lg shadow-emerald-950/40 border border-emerald-500/50 hover:border-emerald-400 hover:scale-105 active:scale-95 transition-all cursor-pointer group"
+              className="tubetv-pass-pill relative inline-flex shrink-0 whitespace-nowrap items-center gap-1 sm:gap-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 font-bold text-xs px-2.5 sm:px-3.5 py-1.5 shadow-lg shadow-emerald-950/40 border border-emerald-500/50 hover:border-emerald-400 hover:scale-105 active:scale-95 transition-all cursor-pointer group"
             >
               <Ticket size={13} className="text-emerald-400 group-hover:rotate-12 transition-transform" />
               <span className="tracking-wide text-[10px] sm:text-[11px] font-extrabold">
@@ -235,7 +235,7 @@ export default function CinemaNavigation(props: Props) {
             onClick={toggleTheme}
             aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex shrink-0 items-center justify-center rounded-full border border-zinc-700/80 bg-zinc-900/70 p-1.5 sm:px-2.5 sm:py-1 text-xs font-bold text-zinc-200 hover:border-zinc-500 hover:text-white transition-colors"
+            className="tubetv-nav-chip inline-flex shrink-0 items-center justify-center rounded-full border border-zinc-700/80 bg-zinc-900/70 p-1.5 sm:px-2.5 sm:py-1 text-xs font-bold text-zinc-200 hover:border-zinc-500 hover:text-white transition-colors"
           >
             {resolvedTheme === 'dark' ? <Sun size={14} className="text-amber-300" /> : <Moon size={14} className="text-indigo-500" />}
           </button>
@@ -245,7 +245,7 @@ export default function CinemaNavigation(props: Props) {
             onClick={toggleLanguage}
             aria-label={language === 'en' ? 'Badili lugha kwenda Kiswahili' : 'Switch language to English'}
             title={language === 'en' ? 'Kiswahili' : 'English'}
-            className="hidden sm:inline-flex shrink-0 items-center gap-1 rounded-full border border-zinc-700/80 bg-zinc-900/70 px-2.5 py-1 text-xs font-bold uppercase text-zinc-200 hover:border-zinc-500 hover:text-white transition-colors"
+            className="tubetv-nav-chip hidden sm:inline-flex shrink-0 items-center gap-1 rounded-full border border-zinc-700/80 bg-zinc-900/70 px-2.5 py-1 text-xs font-bold uppercase text-zinc-200 hover:border-zinc-500 hover:text-white transition-colors"
           >
             <Globe size={13} />
             {language === 'en' ? 'SW' : 'EN'}

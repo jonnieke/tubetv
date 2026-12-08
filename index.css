@@ -506,8 +506,32 @@ html[data-theme="light"] .cinema-nav {
 }
 html[data-theme="light"] .cinema-logo { color: #111315; }
 html[data-theme="light"] .cinema-nav-links > button { color: #3f3f46; }
+html[data-theme="light"] .cinema-nav-links > button.text-rose-400 { color: #e11d48 !important; }
+html[data-theme="light"] .cinema-nav-links > button.text-sky-300,
+html[data-theme="light"] .cinema-nav-links > button.text-sky-300 svg { color: #0284c7 !important; }
 html[data-theme="light"] .cinema-nav-links > button[aria-current="page"],
 html[data-theme="light"] .cinema-nav-links > button:hover { color: #111315; font-weight: 700; }
+html[data-theme="light"] .tubetv-pass-pill {
+  background: #059669 !important;
+  color: #ffffff !important;
+  border-color: #047857 !important;
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25) !important;
+}
+html[data-theme="light"] .tubetv-pass-pill:hover {
+  background: #047857 !important;
+}
+html[data-theme="light"] .tubetv-pass-pill svg {
+  color: #ffffff !important;
+}
+html[data-theme="light"] .tubetv-nav-chip {
+  background: #f4f4f5 !important;
+  border-color: #d4d4d8 !important;
+  color: #18181b !important;
+}
+html[data-theme="light"] .tubetv-nav-chip:hover {
+  background: #e4e4e7 !important;
+  color: #09090b !important;
+}
 html[data-theme="light"] .cinema-search {
   border-color: #d4d4d8;
   background: #f4f4f5;
@@ -549,12 +573,19 @@ html[data-theme="light"] .tubetv-sticky-subbar button.bg-white {
   color: #ffffff !important;
   border-color: #18181b !important;
 }
+html[data-theme="light"] .tubetv-sticky-subbar button.text-sky-300 {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #7dd3fc !important;
+}
 
 html[data-theme="light"] .tubetv-mobile-tabbar {
   background: rgba(255, 255, 255, 0.96) !important;
   border-top-color: #e4e4e7 !important;
 }
 html[data-theme="light"] .tubetv-mobile-tabbar button { color: #52525b; }
+html[data-theme="light"] .tubetv-mobile-tabbar button.text-amber-400 { color: #b45309 !important; }
+html[data-theme="light"] .tubetv-mobile-tabbar button.text-emerald-400 { color: #047857 !important; }
 html[data-theme="light"] .tubetv-mobile-tabbar button[aria-current="page"] { color: #e50923 !important; }
 
 /* Headings, cards & shelves in Light Mode (outside dark media/hero surfaces) */
