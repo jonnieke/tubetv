@@ -126,7 +126,7 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
       return await importer();
     } catch (err: unknown) {
       if (isDynamicChunkLoadError(err) && triggerChunkRecoveryReload()) {
-        return new Promise(() => {});
+        return new Promise(() => { });
       }
       throw err;
     }
@@ -361,7 +361,7 @@ const App: React.FC = () => {
     try {
       sessionStorage.setItem('tubetv_paywall_target_video_id', video.id);
       localStorage.setItem('tubetv_last_watched_video_id', video.id);
-    } catch {}
+    } catch { }
     setPaywallVideo(video);
   }, []);
   const [deviceSwitchedNotice, setDeviceSwitchedNotice] = useState<{ phone?: string; tier?: string } | null>(null);
@@ -464,7 +464,7 @@ const App: React.FC = () => {
             returnVideoId =
               sessionStorage.getItem('tubetv_paywall_target_video_id') ||
               localStorage.getItem('tubetv_last_watched_video_id');
-          } catch {}
+          } catch { }
           if (returnVideoId) {
             setPendingResumeVideoId(returnVideoId);
             window.history.replaceState({}, '', `${videoPath(returnVideoId)}${cleanSearch}`);
@@ -472,7 +472,7 @@ const App: React.FC = () => {
           }
           window.history.replaceState({}, '', `${window.location.pathname}${cleanSearch}`);
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     return () => {
@@ -869,9 +869,9 @@ const App: React.FC = () => {
           const key = seriesKey(targetVideo);
           const freeOpener = key
             ? ratingFilteredVideos
-                .filter((v) => seriesKey(v) === key)
-                .sort(compareEpisodes)
-                .find((v) => !isItemLocked(v))
+              .filter((v) => seriesKey(v) === key)
+              .sort(compareEpisodes)
+              .find((v) => !isItemLocked(v))
             : undefined;
           if (freeOpener && freeOpener.id !== targetVideo.id) {
             targetVideo = freeOpener;
@@ -879,7 +879,7 @@ const App: React.FC = () => {
             try {
               sessionStorage.setItem('tubetv_paywall_target_video_id', targetVideo.id);
               localStorage.setItem('tubetv_last_watched_video_id', targetVideo.id);
-            } catch {}
+            } catch { }
             openPaywallForVideo(targetVideo);
             return;
           }
@@ -887,7 +887,7 @@ const App: React.FC = () => {
           try {
             sessionStorage.setItem('tubetv_paywall_target_video_id', targetVideo.id);
             localStorage.setItem('tubetv_last_watched_video_id', targetVideo.id);
-          } catch {}
+          } catch { }
           openPaywallForVideo(targetVideo);
           return;
         }
@@ -895,7 +895,7 @@ const App: React.FC = () => {
       try {
         sessionStorage.setItem('tubetv_paywall_target_video_id', targetVideo.id);
         localStorage.setItem('tubetv_last_watched_video_id', targetVideo.id);
-      } catch {}
+      } catch { }
       setIsVideoFinished(false);
       setModalAutoPlay(options?.autoPlay ?? true);
       setEpisodeRangeStart(0);
@@ -925,7 +925,7 @@ const App: React.FC = () => {
       setActiveHeroVideo(target);
       try {
         sessionStorage.removeItem('tubetv_paywall_target_video_id');
-      } catch {}
+      } catch { }
     }
   }, [pendingResumeVideoId, videos]);
 
@@ -1011,7 +1011,7 @@ const App: React.FC = () => {
           void prebufferHlsStream(nextStream, controller.signal);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       controller.abort();
     };
@@ -1246,7 +1246,7 @@ const App: React.FC = () => {
             isSeries: Boolean(newVideo.seriesTitle),
           },
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   };
 
@@ -1472,11 +1472,10 @@ const App: React.FC = () => {
                     key={genre}
                     type="button"
                     onClick={() => setSectionGenre(genre)}
-                    className={`shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                      active
+                    className={`shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${active
                         ? 'bg-red-600 text-white'
                         : 'bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-zinc-600 hover:text-white'
-                    }`}
+                      }`}
                   >
                     {genre === 'All' ? (language === 'sw' ? 'Aina Zote' : 'All Genres') : genre}
                   </button>
@@ -1489,9 +1488,8 @@ const App: React.FC = () => {
                   key={opt.id}
                   type="button"
                   onClick={() => setSectionSort(opt.id)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
-                    sectionSort === opt.id ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
-                  }`}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${sectionSort === opt.id ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
+                    }`}
                 >
                   {opt.label}
                 </button>
@@ -1724,18 +1722,18 @@ const App: React.FC = () => {
         const genreCarousels =
           currentView === ViewState.GENRES && activeSubCategory === 'All'
             ? availableGenres
-                .map((genre) => {
-                  const genreVideos =
-                    genre === 'Kids'
-                      ? ratingFilteredVideos.filter(isKidsVideo)
-                      : ratingFilteredVideos.filter(
-                          (v) =>
-                            (v.genre || '').toLowerCase().includes(genre.toLowerCase()) ||
-                            (v.tags || []).some((tag) => tag.toLowerCase().includes(genre.toLowerCase())),
-                        );
-                  return { genre, videos: genreVideos };
-                })
-                .filter((g) => g.videos.length > 0)
+              .map((genre) => {
+                const genreVideos =
+                  genre === 'Kids'
+                    ? ratingFilteredVideos.filter(isKidsVideo)
+                    : ratingFilteredVideos.filter(
+                      (v) =>
+                        (v.genre || '').toLowerCase().includes(genre.toLowerCase()) ||
+                        (v.tags || []).some((tag) => tag.toLowerCase().includes(genre.toLowerCase())),
+                    );
+                return { genre, videos: genreVideos };
+              })
+              .filter((g) => g.videos.length > 0)
             : [];
 
         return (
@@ -1794,7 +1792,7 @@ const App: React.FC = () => {
             )}
 
             {!searchQuery && currentView !== ViewState.KIDS && (currentSubCategories.length > 1 || currentView === ViewState.HOME) && (
-              <div className="flex items-center gap-2.5 overflow-x-auto pb-3 mb-5 no-scrollbar md:sticky md:top-0 z-10 bg-zinc-950/95 backdrop-blur py-2 -mx-4 px-4 md:-mx-8 md:px-8">
+              <div className="tubetv-sticky-subbar flex items-center gap-2.5 overflow-x-auto pb-3 mb-5 no-scrollbar md:sticky md:top-0 z-10 bg-zinc-950/95 backdrop-blur py-2 -mx-4 px-4 md:-mx-8 md:px-8">
                 {currentView === ViewState.HOME && (
                   <div
                     role="tablist"
@@ -1806,11 +1804,10 @@ const App: React.FC = () => {
                       role="tab"
                       aria-selected={landingMode === 'micro-dramas'}
                       onClick={() => switchLandingMode('micro-dramas')}
-                      className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
-                        landingMode === 'micro-dramas'
+                      className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${landingMode === 'micro-dramas'
                           ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow'
                           : 'text-zinc-400 hover:text-white'
-                      }`}
+                        }`}
                     >
                       📱 {language === 'sw' ? 'Micro Dramas' : 'Micro Dramas'}
                     </button>
@@ -1819,11 +1816,10 @@ const App: React.FC = () => {
                       role="tab"
                       aria-selected={landingMode === 'cinema'}
                       onClick={() => switchLandingMode('cinema')}
-                      className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
-                        landingMode === 'cinema'
+                      className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${landingMode === 'cinema'
                           ? 'bg-gradient-to-r from-amber-500 to-red-600 text-white shadow'
                           : 'text-zinc-400 hover:text-white'
-                      }`}
+                        }`}
                     >
                       🎬 {language === 'sw' ? 'Filamu & Tamthilia' : 'Movies & Series'}
                     </button>
@@ -1855,11 +1851,10 @@ const App: React.FC = () => {
                       type="button"
                       key={cat}
                       onClick={() => setActiveSubCategory(cat)}
-                      className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors border ${
-                        activeSubCategory === cat
+                      className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors border ${activeSubCategory === cat
                           ? 'bg-white text-black border-white shadow-sm'
                           : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-600 hover:text-white'
-                      }`}
+                        }`}
                     >
                       {pillEmoji}
                       {cat}
@@ -1902,9 +1897,9 @@ const App: React.FC = () => {
                   onUpgradeWeekly={
                     showWeeklyNudge
                       ? () => {
-                          setPaywallInitialPlan('weekly');
-                          openPaywallForVideo(upcoming || resumeItem);
-                        }
+                        setPaywallInitialPlan('weekly');
+                        openPaywallForVideo(upcoming || resumeItem);
+                      }
                       : undefined
                   }
                   language={language}
@@ -1921,25 +1916,25 @@ const App: React.FC = () => {
                 currentView as ViewState,
               ) &&
                 !searchQuery)) && (
-              <div className="catalogue-section-heading">
-                <h2>
-                  {searchQuery
-                    ? language === 'sw'
-                      ? 'Matokeo yanayolingana'
-                      : 'Matching titles'
-                    : currentView === ViewState.ORIGINALS
+                <div className="catalogue-section-heading">
+                  <h2>
+                    {searchQuery
                       ? language === 'sw'
-                        ? 'Mkusanyiko kamili'
-                        : 'The complete collection'
-                      : activeSubCategory === 'All'
+                        ? 'Matokeo yanayolingana'
+                        : 'Matching titles'
+                      : currentView === ViewState.ORIGINALS
                         ? language === 'sw'
-                          ? 'Video zote'
-                          : 'All titles'
-                        : activeSubCategory}
-                </h2>
-                {!isRealContent && !isLoadingVideos && <span className="catalogue-demo-label">DEMO</span>}
-              </div>
-            )}
+                          ? 'Mkusanyiko kamili'
+                          : 'The complete collection'
+                        : activeSubCategory === 'All'
+                          ? language === 'sw'
+                            ? 'Video zote'
+                            : 'All titles'
+                          : activeSubCategory}
+                  </h2>
+                  {!isRealContent && !isLoadingVideos && <span className="catalogue-demo-label">DEMO</span>}
+                </div>
+              )}
 
             {isLoadingVideos || (!isRealContent && ratingFilteredVideos.length === 0) ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -2451,7 +2446,7 @@ const App: React.FC = () => {
                     storedTargetId =
                       sessionStorage.getItem('tubetv_paywall_target_video_id') ||
                       localStorage.getItem('tubetv_last_watched_video_id');
-                  } catch {}
+                  } catch { }
                   const returnId = paywallVideo?.id || storedTargetId;
                   const target = paywallVideo || (returnId ? videos.find((v) => v.id === returnId) : null);
                   setPaywallVideo(null);
@@ -2470,7 +2465,7 @@ const App: React.FC = () => {
                     setActiveHeroVideo(target);
                     try {
                       sessionStorage.removeItem('tubetv_paywall_target_video_id');
-                    } catch {}
+                    } catch { }
                   } else if (returnId) {
                     setPendingResumeVideoId(returnId);
                   }
@@ -2500,12 +2495,12 @@ const App: React.FC = () => {
           const microMode = isMicroDrama(activeHeroVideo);
           const microEpisodes = microMode
             ? (() => {
-                const key = seriesKey(activeHeroVideo);
-                const list = key
-                  ? ratingFilteredVideos.filter((video) => seriesKey(video) === key).sort(compareEpisodes)
-                  : [activeHeroVideo];
-                return list.length > 0 ? list : [activeHeroVideo];
-              })()
+              const key = seriesKey(activeHeroVideo);
+              const list = key
+                ? ratingFilteredVideos.filter((video) => seriesKey(video) === key).sort(compareEpisodes)
+                : [activeHeroVideo];
+              return list.length > 0 ? list : [activeHeroVideo];
+            })()
             : [];
           const playerNode = (
             <VideoCard
@@ -2541,9 +2536,8 @@ const App: React.FC = () => {
               role="dialog"
               aria-modal="true"
               aria-label={`Playing ${activeHeroVideo.title}`}
-              className={`fixed inset-0 z-[100] flex items-center justify-center bg-black/95 ${
-                microMode ? 'p-0 lg:p-8' : 'p-2 sm:p-4 md:p-8'
-              }`}
+              className={`fixed inset-0 z-[100] flex items-center justify-center bg-black/95 ${microMode ? 'p-0 lg:p-8' : 'p-2 sm:p-4 md:p-8'
+                }`}
               onClick={closeVideo}
             >
               {microMode ? (
@@ -2622,310 +2616,308 @@ const App: React.FC = () => {
                   </button>
                   <Suspense fallback={<LoadingPanel label={t('common.loading')} />}>
                     {playerNode}
-                {isVideoFinished && !nextEpisode(ratingFilteredVideos, activeHeroVideo.id) && (
-                  <div className="bg-gradient-to-r from-red-950/80 via-zinc-900 to-zinc-950 border-b border-red-500/40 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 animate-in fade-in duration-300">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-red-400 bg-red-950/80 border border-red-500/30 px-2 py-0.5 rounded">
-                        {t('player.storyFinished')}
-                      </span>
-                      <p className="mt-1 text-sm font-semibold text-white">
-                        {t('player.finishedWatching', { title: activeHeroVideo.seriesTitle || activeHeroVideo.title })}
-                      </p>
-                      <p className="text-xs text-zinc-400">{t('player.finishedHint')}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          handleWatchProgress(activeHeroVideo.id, {
-                            positionSeconds: 0,
-                            durationSeconds: watchProgress[activeHeroVideo.id]?.durationSeconds || 0,
-                            completed: false,
-                          });
-                          setIsVideoFinished(false);
-                          setReplayNonce((n) => n + 1);
-                        }}
-                        className="cinema-secondary text-xs py-1.5 px-3"
-                      >
-                        ↺ {t('player.replay')}
-                      </button>
-                      {playerRecommendations[0] && (
-                        <button
-                          type="button"
-                          onClick={() => openVideo(playerRecommendations[0])}
-                          className="cinema-primary text-xs py-1.5 px-3.5 whitespace-nowrap"
-                        >
-                          ▶ {t('player.watchNext')}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
-                <div className="cinema-player-info bg-zinc-950 p-5">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
-                    <span className="rounded border border-zinc-700 px-2 py-1">
-                      {activeHeroVideo.contentRating || 'UNRATED'}
-                    </span>
-                    <span>{activeHeroVideo.category}</span>
-                    <span>{activeHeroVideo.author}</span>
-                  </div>
-                  <h1 className="mt-3 text-xl font-bold">{activeHeroVideo.seriesTitle || activeHeroVideo.title}</h1>
-                  {seriesKey(activeHeroVideo) && (
-                    <p className="mt-1 text-sm text-zinc-300">
-                      Season {activeHeroVideo.season || 1} · Episode {activeHeroVideo.episode || 1}
-                    </p>
-                  )}
-                  {(activeHeroVideo.episodeSynopsis || activeHeroVideo.description) && (
-                    <p className="mt-2 text-sm leading-6 text-zinc-300">
-                      {activeHeroVideo.episodeSynopsis || activeHeroVideo.description}
-                    </p>
-                  )}
-                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                    {(!modalAutoPlay || isItemLocked(activeHeroVideo)) && (
-                      <button
-                        type="button"
-                        className="cinema-primary w-full sm:w-auto px-6 py-2.5 font-bold flex items-center justify-center gap-2 cursor-pointer"
-                        onClick={() => {
-                          if (isItemLocked(activeHeroVideo)) {
-                            openPaywallForVideo(activeHeroVideo);
-                          } else {
-                            setModalAutoPlay(true);
-                          }
-                        }}
-                      >
-                        {isItemLocked(activeHeroVideo) ? (
-                          <Lock size={16} />
-                        ) : (
-                          <Play size={16} fill="currentColor" />
-                        )}
-                        <span>
-                          {isItemLocked(activeHeroVideo)
-                            ? regionalPassCopy.unlockCta
-                            : seriesKey(activeHeroVideo)
-                              ? t('home.watchEpisode')
-                              : t('home.watchMovie')}
-                        </span>
-                      </button>
-                    )}
-                    {(activeHeroVideo.seriesTrailerUrl || activeHeroVideo.trailerUrl) && (
-                      <button
-                        type="button"
-                        className="cinema-secondary w-full sm:w-auto px-5 py-2.5 font-bold flex items-center justify-center gap-2 cursor-pointer"
-                        onClick={() =>
-                          setActiveTrailer({
-                            url: (activeHeroVideo.seriesTrailerUrl || activeHeroVideo.trailerUrl)!,
-                            title: activeHeroVideo.seriesTitle || activeHeroVideo.title,
-                          })
-                        }
-                      >
-                        <Play size={15} />
-                        <span>{language === 'sw' ? 'Tazama Trela' : 'Watch Trailer'}</span>
-                      </button>
-                    )}
-                  </div>
-                  {nextEpisode(ratingFilteredVideos, activeHeroVideo.id) && (
-                    <button
-                      type="button"
-                      className="cinema-primary mt-4 w-full"
-                      onClick={() => {
-                        const next = nextEpisode(ratingFilteredVideos, activeHeroVideo.id);
-                        if (next) {
-                          if (isItemLocked(next)) {
-                            openPaywallForVideo(next);
-                          } else {
-                            trackEvent('episode_next', {
-                              fromVideoId: activeHeroVideo.id,
-                              toVideoId: next.id,
-                              automatic: false,
-                            });
-                            openVideo(next);
-                          }
-                        }
-                      }}
-                    >
-                      ▶ {t('player.nextEpisode')}{' '}
-                      {isItemLocked(nextEpisode(ratingFilteredVideos, activeHeroVideo.id)!) ? '🔒' : ''}
-                    </button>
-                  )}
-                  <div className="mt-4">
-                    <PushNotificationPrompt inline seriesTitle={activeHeroVideo.seriesTitle} />
-                  </div>
-                  {activeHeroVideo.transcript && (
-                    <details className="mt-4 border-t border-zinc-800 pt-4">
-                      <summary className="cursor-pointer font-medium">{t('player.transcript')}</summary>
-                      <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-300">
-                        {activeHeroVideo.transcript}
-                      </p>
-                    </details>
-                  )}
-                </div>
-                {seriesKey(activeHeroVideo) && (() => {
-                  const allSeriesEpisodes = ratingFilteredVideos
-                    .filter((video) => seriesKey(video) === seriesKey(activeHeroVideo))
-                    .sort(compareEpisodes);
-                  const firstEp = allSeriesEpisodes[0];
-                  const PAGE_SIZE = 20;
-                  const pageCount = Math.ceil(allSeriesEpisodes.length / PAGE_SIZE);
-                  const safeStart = episodeRangeStart < allSeriesEpisodes.length ? episodeRangeStart : 0;
-                  const visibleEpisodes =
-                    allSeriesEpisodes.length > PAGE_SIZE
-                      ? allSeriesEpisodes.slice(safeStart, safeStart + PAGE_SIZE)
-                      : allSeriesEpisodes;
-                  const upcomingSlots = buildComingSoonSchedule(allSeriesEpisodes, 60);
-
-                  return (
-                    <div className="bg-zinc-950 border-t border-zinc-800/80 p-5 space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
+                    {isVideoFinished && !nextEpisode(ratingFilteredVideos, activeHeroVideo.id) && (
+                      <div className="bg-gradient-to-r from-red-950/80 via-zinc-900 to-zinc-950 border-b border-red-500/40 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 animate-in fade-in duration-300">
                         <div>
-                          <h3 className="text-sm font-black text-white">
-                            {t('player.episodes')} ({allSeriesEpisodes.length})
-                          </h3>
-                          {activeHeroVideo.seriesSynopsis && (
-                            <p className="text-xs text-zinc-400 mt-0.5 line-clamp-2">{activeHeroVideo.seriesSynopsis}</p>
-                          )}
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-red-400 bg-red-950/80 border border-red-500/30 px-2 py-0.5 rounded">
+                            {t('player.storyFinished')}
+                          </span>
+                          <p className="mt-1 text-sm font-semibold text-white">
+                            {t('player.finishedWatching', { title: activeHeroVideo.seriesTitle || activeHeroVideo.title })}
+                          </p>
+                          <p className="text-xs text-zinc-400">{t('player.finishedHint')}</p>
                         </div>
-                        {firstEp && firstEp.id !== activeHeroVideo.id && (
+                        <div className="flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => openVideo(firstEp)}
-                            className="rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 text-xs font-bold text-white transition-colors"
+                            onClick={() => {
+                              handleWatchProgress(activeHeroVideo.id, {
+                                positionSeconds: 0,
+                                durationSeconds: watchProgress[activeHeroVideo.id]?.durationSeconds || 0,
+                                completed: false,
+                              });
+                              setIsVideoFinished(false);
+                              setReplayNonce((n) => n + 1);
+                            }}
+                            className="cinema-secondary text-xs py-1.5 px-3"
                           >
-                            All / From Ep {firstEp.episode || 1}
+                            ↺ {t('player.replay')}
+                          </button>
+                          {playerRecommendations[0] && (
+                            <button
+                              type="button"
+                              onClick={() => openVideo(playerRecommendations[0])}
+                              className="cinema-primary text-xs py-1.5 px-3.5 whitespace-nowrap"
+                            >
+                              ▶ {t('player.watchNext')}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    <div className="cinema-player-info bg-zinc-950 p-5">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                        <span className="rounded border border-zinc-700 px-2 py-1">
+                          {activeHeroVideo.contentRating || 'UNRATED'}
+                        </span>
+                        <span>{activeHeroVideo.category}</span>
+                        <span>{activeHeroVideo.author}</span>
+                      </div>
+                      <h1 className="mt-3 text-xl font-bold">{activeHeroVideo.seriesTitle || activeHeroVideo.title}</h1>
+                      {seriesKey(activeHeroVideo) && (
+                        <p className="mt-1 text-sm text-zinc-300">
+                          Season {activeHeroVideo.season || 1} · Episode {activeHeroVideo.episode || 1}
+                        </p>
+                      )}
+                      {(activeHeroVideo.episodeSynopsis || activeHeroVideo.description) && (
+                        <p className="mt-2 text-sm leading-6 text-zinc-300">
+                          {activeHeroVideo.episodeSynopsis || activeHeroVideo.description}
+                        </p>
+                      )}
+                      <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                        {(!modalAutoPlay || isItemLocked(activeHeroVideo)) && (
+                          <button
+                            type="button"
+                            className="cinema-primary w-full sm:w-auto px-6 py-2.5 font-bold flex items-center justify-center gap-2 cursor-pointer"
+                            onClick={() => {
+                              if (isItemLocked(activeHeroVideo)) {
+                                openPaywallForVideo(activeHeroVideo);
+                              } else {
+                                setModalAutoPlay(true);
+                              }
+                            }}
+                          >
+                            {isItemLocked(activeHeroVideo) ? (
+                              <Lock size={16} />
+                            ) : (
+                              <Play size={16} fill="currentColor" />
+                            )}
+                            <span>
+                              {isItemLocked(activeHeroVideo)
+                                ? regionalPassCopy.unlockCta
+                                : seriesKey(activeHeroVideo)
+                                  ? t('home.watchEpisode')
+                                  : t('home.watchMovie')}
+                            </span>
+                          </button>
+                        )}
+                        {(activeHeroVideo.seriesTrailerUrl || activeHeroVideo.trailerUrl) && (
+                          <button
+                            type="button"
+                            className="cinema-secondary w-full sm:w-auto px-5 py-2.5 font-bold flex items-center justify-center gap-2 cursor-pointer"
+                            onClick={() =>
+                              setActiveTrailer({
+                                url: (activeHeroVideo.seriesTrailerUrl || activeHeroVideo.trailerUrl)!,
+                                title: activeHeroVideo.seriesTitle || activeHeroVideo.title,
+                              })
+                            }
+                          >
+                            <Play size={15} />
+                            <span>{language === 'sw' ? 'Tazama Trela' : 'Watch Trailer'}</span>
                           </button>
                         )}
                       </div>
+                      {nextEpisode(ratingFilteredVideos, activeHeroVideo.id) && (
+                        <button
+                          type="button"
+                          className="cinema-primary mt-4 w-full"
+                          onClick={() => {
+                            const next = nextEpisode(ratingFilteredVideos, activeHeroVideo.id);
+                            if (next) {
+                              if (isItemLocked(next)) {
+                                openPaywallForVideo(next);
+                              } else {
+                                trackEvent('episode_next', {
+                                  fromVideoId: activeHeroVideo.id,
+                                  toVideoId: next.id,
+                                  automatic: false,
+                                });
+                                openVideo(next);
+                              }
+                            }
+                          }}
+                        >
+                          ▶ {t('player.nextEpisode')}{' '}
+                          {isItemLocked(nextEpisode(ratingFilteredVideos, activeHeroVideo.id)!) ? '🔒' : ''}
+                        </button>
+                      )}
+                      <div className="mt-4">
+                        <PushNotificationPrompt inline seriesTitle={activeHeroVideo.seriesTitle} />
+                      </div>
+                      {activeHeroVideo.transcript && (
+                        <details className="mt-4 border-t border-zinc-800 pt-4">
+                          <summary className="cursor-pointer font-medium">{t('player.transcript')}</summary>
+                          <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-300">
+                            {activeHeroVideo.transcript}
+                          </p>
+                        </details>
+                      )}
+                    </div>
+                    {seriesKey(activeHeroVideo) && (() => {
+                      const allSeriesEpisodes = ratingFilteredVideos
+                        .filter((video) => seriesKey(video) === seriesKey(activeHeroVideo))
+                        .sort(compareEpisodes);
+                      const firstEp = allSeriesEpisodes[0];
+                      const PAGE_SIZE = 20;
+                      const pageCount = Math.ceil(allSeriesEpisodes.length / PAGE_SIZE);
+                      const safeStart = episodeRangeStart < allSeriesEpisodes.length ? episodeRangeStart : 0;
+                      const visibleEpisodes =
+                        allSeriesEpisodes.length > PAGE_SIZE
+                          ? allSeriesEpisodes.slice(safeStart, safeStart + PAGE_SIZE)
+                          : allSeriesEpisodes;
+                      const upcomingSlots = buildComingSoonSchedule(allSeriesEpisodes, 60);
 
-                      {pageCount > 1 && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {Array.from({ length: pageCount }).map((_, idx) => {
-                            const start = idx * PAGE_SIZE;
-                            const end = Math.min(start + PAGE_SIZE, allSeriesEpisodes.length);
-                            const activeRange = safeStart === start;
+                      return (
+                        <div className="bg-zinc-950 border-t border-zinc-800/80 p-5 space-y-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <h3 className="text-sm font-black text-white">
+                                {t('player.episodes')} ({allSeriesEpisodes.length})
+                              </h3>
+                              {activeHeroVideo.seriesSynopsis && (
+                                <p className="text-xs text-zinc-400 mt-0.5 line-clamp-2">{activeHeroVideo.seriesSynopsis}</p>
+                              )}
+                            </div>
+                            {firstEp && firstEp.id !== activeHeroVideo.id && (
+                              <button
+                                type="button"
+                                onClick={() => openVideo(firstEp)}
+                                className="rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 text-xs font-bold text-white transition-colors"
+                              >
+                                All / From Ep {firstEp.episode || 1}
+                              </button>
+                            )}
+                          </div>
+
+                          {pageCount > 1 && (
+                            <div className="flex flex-wrap gap-1.5">
+                              {Array.from({ length: pageCount }).map((_, idx) => {
+                                const start = idx * PAGE_SIZE;
+                                const end = Math.min(start + PAGE_SIZE, allSeriesEpisodes.length);
+                                const activeRange = safeStart === start;
+                                return (
+                                  <button
+                                    key={start}
+                                    type="button"
+                                    onClick={() => setEpisodeRangeStart(start)}
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${activeRange
+                                        ? 'bg-red-600 text-white border-red-500'
+                                        : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-white'
+                                      }`}
+                                  >
+                                    Ep {start + 1}–{end}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+                            {visibleEpisodes.map((video) => {
+                              const locked = isItemLocked(video);
+                              const isCurrent = video.id === activeHeroVideo.id;
+                              const isNew = isNewEpisode(video);
+                              return (
+                                <button
+                                  type="button"
+                                  key={video.id}
+                                  aria-current={isCurrent ? 'true' : undefined}
+                                  onClick={() => openVideo(video)}
+                                  className={`shrink-0 flex flex-col items-start rounded-xl border px-3 py-2 text-left transition-all min-w-[118px] max-w-[150px] ${isCurrent
+                                      ? 'bg-red-600/20 border-red-500 text-white'
+                                      : 'bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:border-zinc-600'
+                                    }`}
+                                >
+                                  <div className="flex items-center justify-between w-full gap-1">
+                                    <span className="text-xs font-black">
+                                      Ep {video.episode || 1}
+                                    </span>
+                                    <span className="flex items-center gap-1">
+                                      {isNew && (
+                                        <span className="rounded bg-emerald-500/20 border border-emerald-500/40 px-1 py-0.2 text-[9px] font-extrabold text-emerald-300">
+                                          NEW
+                                        </span>
+                                      )}
+                                      {locked && <span className="text-[10px] text-amber-400">🔒</span>}
+                                    </span>
+                                  </div>
+                                  <span className="mt-1 text-[11px] text-zinc-400 line-clamp-1 w-full">
+                                    {video.title}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {upcomingSlots.length > 0 && (
+                            <details className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
+                              <summary className="cursor-pointer text-xs font-bold text-zinc-300 flex items-center justify-between">
+                                <span>Coming Soon · Next {upcomingSlots.length} Episodes Schedule</span>
+                                <span className="text-[11px] text-amber-300 font-semibold">View dates</span>
+                              </summary>
+                              <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 max-h-52 overflow-y-auto pr-1">
+                                {upcomingSlots.map((slot) => (
+                                  <div
+                                    key={`${slot.season}-${slot.episode}`}
+                                    className="rounded-lg border border-zinc-800 bg-zinc-950/70 px-2.5 py-2 text-left"
+                                  >
+                                    <div className="text-[11px] font-bold text-white">Ep {slot.episode}</div>
+                                    <div className="text-[10px] text-zinc-400 mt-0.5">{slot.releaseDate}</div>
+                                  </div>
+                                ))}
+                              </div>
+                            </details>
+                          )}
+                        </div>
+                      );
+                    })()}
+
+                    {playerRecommendations.length > 0 && (
+                      <div className="cinema-player-recommended bg-zinc-950 p-5 border-t border-zinc-800/80">
+                        <div className="flex items-center justify-between mb-3">
+                          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                            <span className="text-red-500">★</span> {t('player.recommended')}
+                          </h3>
+                          <span className="text-xs text-zinc-500">{t('player.moreLikeThis')}</span>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                          {playerRecommendations.slice(0, 4).map((rec) => {
+                            const recLocked = isItemLocked(rec);
                             return (
                               <button
-                                key={start}
                                 type="button"
-                                onClick={() => setEpisodeRangeStart(start)}
-                                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
-                                  activeRange
-                                    ? 'bg-red-600 text-white border-red-500'
-                                    : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-white'
-                                }`}
+                                key={rec.id}
+                                onClick={() => openVideo(rec, { autoPlay: false })}
+                                onDoubleClick={() => openVideo(rec, { autoPlay: true })}
+                                className="group flex flex-col text-left overflow-hidden rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition"
                               >
-                                Ep {start + 1}–{end}
+                                <div className="aspect-video w-full relative overflow-hidden bg-zinc-800">
+                                  <CatalogueArtwork
+                                    src={rec.thumbnail}
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                  />
+                                  <span className="absolute bottom-1 right-1 bg-black/80 px-1.5 py-0.5 rounded text-[10px] text-zinc-300 font-mono">
+                                    {rec.duration}
+                                  </span>
+                                </div>
+                                <div className="p-2 flex flex-col gap-0.5">
+                                  <span className="text-xs font-semibold text-white line-clamp-1 group-hover:text-red-400 transition-colors">
+                                    {rec.seriesTitle || rec.title}
+                                  </span>
+                                  <div className="flex items-center gap-1 text-[10px] text-zinc-400">
+                                    <span>{rec.genre || rec.category}</span>
+                                    <span>·</span>
+                                    <span className="truncate">{rec.author}</span>
+                                  </div>
+                                </div>
                               </button>
                             );
                           })}
                         </div>
-                      )}
-
-                      <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
-                        {visibleEpisodes.map((video) => {
-                          const locked = isItemLocked(video);
-                          const isCurrent = video.id === activeHeroVideo.id;
-                          const isNew = isNewEpisode(video);
-                          return (
-                            <button
-                              type="button"
-                              key={video.id}
-                              aria-current={isCurrent ? 'true' : undefined}
-                              onClick={() => openVideo(video)}
-                              className={`shrink-0 flex flex-col items-start rounded-xl border px-3 py-2 text-left transition-all min-w-[118px] max-w-[150px] ${
-                                isCurrent
-                                  ? 'bg-red-600/20 border-red-500 text-white'
-                                  : 'bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:border-zinc-600'
-                              }`}
-                            >
-                              <div className="flex items-center justify-between w-full gap-1">
-                                <span className="text-xs font-black">
-                                  Ep {video.episode || 1}
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  {isNew && (
-                                    <span className="rounded bg-emerald-500/20 border border-emerald-500/40 px-1 py-0.2 text-[9px] font-extrabold text-emerald-300">
-                                      NEW
-                                    </span>
-                                  )}
-                                  {locked && <span className="text-[10px] text-amber-400">🔒</span>}
-                                </span>
-                              </div>
-                              <span className="mt-1 text-[11px] text-zinc-400 line-clamp-1 w-full">
-                                {video.title}
-                              </span>
-                            </button>
-                          );
-                        })}
                       </div>
-
-                      {upcomingSlots.length > 0 && (
-                        <details className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
-                          <summary className="cursor-pointer text-xs font-bold text-zinc-300 flex items-center justify-between">
-                            <span>Coming Soon · Next {upcomingSlots.length} Episodes Schedule</span>
-                            <span className="text-[11px] text-amber-300 font-semibold">View dates</span>
-                          </summary>
-                          <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 max-h-52 overflow-y-auto pr-1">
-                            {upcomingSlots.map((slot) => (
-                              <div
-                                key={`${slot.season}-${slot.episode}`}
-                                className="rounded-lg border border-zinc-800 bg-zinc-950/70 px-2.5 py-2 text-left"
-                              >
-                                <div className="text-[11px] font-bold text-white">Ep {slot.episode}</div>
-                                <div className="text-[10px] text-zinc-400 mt-0.5">{slot.releaseDate}</div>
-                              </div>
-                            ))}
-                          </div>
-                        </details>
-                      )}
-                    </div>
-                  );
-                })()}
-
-                {playerRecommendations.length > 0 && (
-                  <div className="cinema-player-recommended bg-zinc-950 p-5 border-t border-zinc-800/80">
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                        <span className="text-red-500">★</span> {t('player.recommended')}
-                      </h3>
-                      <span className="text-xs text-zinc-500">{t('player.moreLikeThis')}</span>
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                      {playerRecommendations.slice(0, 4).map((rec) => {
-                        const recLocked = isItemLocked(rec);
-                        return (
-                          <button
-                            type="button"
-                            key={rec.id}
-                            onClick={() => openVideo(rec, { autoPlay: false })}
-                            onDoubleClick={() => openVideo(rec, { autoPlay: true })}
-                            className="group flex flex-col text-left overflow-hidden rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition"
-                          >
-                            <div className="aspect-video w-full relative overflow-hidden bg-zinc-800">
-                              <CatalogueArtwork
-                                src={rec.thumbnail}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                              />
-                              <span className="absolute bottom-1 right-1 bg-black/80 px-1.5 py-0.5 rounded text-[10px] text-zinc-300 font-mono">
-                                {rec.duration}
-                              </span>
-                            </div>
-                            <div className="p-2 flex flex-col gap-0.5">
-                              <span className="text-xs font-semibold text-white line-clamp-1 group-hover:text-red-400 transition-colors">
-                                {rec.seriesTitle || rec.title}
-                              </span>
-                              <div className="flex items-center gap-1 text-[10px] text-zinc-400">
-                                <span>{rec.genre || rec.category}</span>
-                                <span>·</span>
-                                <span className="truncate">{rec.author}</span>
-                              </div>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </Suspense>
-            </div>
+                    )}
+                  </Suspense>
+                </div>
               )}
             </div>
           );
@@ -2939,19 +2931,18 @@ const App: React.FC = () => {
             onWatchFull={
               activeTrailer.video
                 ? () => {
-                    const target = activeTrailer.video!;
-                    setActiveTrailer(null);
-                    openVideo(target, { autoPlay: true });
-                  }
+                  const target = activeTrailer.video!;
+                  setActiveTrailer(null);
+                  openVideo(target, { autoPlay: true });
+                }
                 : undefined
             }
           />
         )}
 
         <div
-          className={`cinema-shell flex-1 flex flex-col h-screen overflow-hidden relative ${
-            currentView === ViewState.SHORTS ? 'shorts-shell' : ''
-          }`}
+          className={`cinema-shell flex-1 flex flex-col h-screen overflow-hidden relative ${currentView === ViewState.SHORTS ? 'shorts-shell' : ''
+            }`}
         >
           <CinemaNavigation
             view={currentView}
@@ -3037,19 +3028,16 @@ const App: React.FC = () => {
 
           <main
             ref={mainRef}
-            className={`flex-1 relative bg-zinc-950 no-scrollbar ${
-              currentView === ViewState.FOR_YOU
+            className={`flex-1 relative bg-zinc-950 no-scrollbar ${currentView === ViewState.FOR_YOU
                 ? 'overflow-hidden pb-[58px] md:pb-0'
                 : 'overflow-y-auto overflow-x-hidden'
-            } ${
-              currentView === ViewState.HOME && !searchQuery ? 'landing-main' : ''
-            } ${
-              currentView === ViewState.SHORTS
+              } ${currentView === ViewState.HOME && !searchQuery ? 'landing-main' : ''
+              } ${currentView === ViewState.SHORTS
                 ? 'shorts-main'
                 : currentView === ViewState.FOR_YOU
                   ? ''
-                  : 'pb-24 md:pb-8'
-            }`}
+                  : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-8'
+              }`}
           >
             <SectionErrorBoundary label="this view" onReset={() => handleNavigate(ViewState.HOME)}>
               <Suspense fallback={<LoadingPanel label={t('common.loading')} />}>
@@ -3069,8 +3057,8 @@ const App: React.FC = () => {
                     ViewState.WATCH_LATER,
                   ].includes(currentView as ViewState) ||
                   navItems.some((item) => item.id === currentView && item.isCustom)) && (
-                  <LandingFooter navigate={handleNavigate} />
-                )}
+                    <LandingFooter navigate={handleNavigate} />
+                  )}
               </Suspense>
             </SectionErrorBoundary>
           </main>
@@ -3078,17 +3066,15 @@ const App: React.FC = () => {
           {/* DramaBox-Style Mobile Bottom Tab Bar: For You | Discover | My List | Pass */}
           <nav
             aria-label="Mobile navigation"
-            className={`md:hidden fixed bottom-0 left-0 right-0 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800/90 flex justify-around items-center px-2 py-2 z-50 pb-[max(0.5rem,env(safe-area-inset-bottom))] ${
-              currentView === ViewState.SHORTS ? 'shorts-hidden-mobile' : ''
-            }`}
+            className={`tubetv-mobile-tabbar md:hidden fixed bottom-0 left-0 right-0 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800/90 flex justify-around items-center px-2 py-2 z-50 pb-[max(0.5rem,env(safe-area-inset-bottom))] ${currentView === ViewState.SHORTS ? 'shorts-hidden-mobile' : ''
+              }`}
           >
             <button
               type="button"
               onClick={() => handleNavigate(ViewState.FOR_YOU)}
               aria-current={currentView === ViewState.FOR_YOU ? 'page' : undefined}
-              className={`flex flex-col items-center gap-0.5 px-2 py-0.5 rounded-lg transition-colors ${
-                currentView === ViewState.FOR_YOU ? 'text-red-500' : 'text-zinc-400 hover:text-zinc-200'
-              }`}
+              className={`flex flex-col items-center gap-0.5 px-2 py-0.5 rounded-lg transition-colors ${currentView === ViewState.FOR_YOU ? 'text-red-500' : 'text-zinc-400 hover:text-zinc-200'
+                }`}
             >
               <Flame size={20} fill={currentView === ViewState.FOR_YOU ? 'currentColor' : 'none'} />
               <span className="text-[10px] font-bold">{language === 'sw' ? 'Kwako' : 'For You'}</span>
@@ -3097,11 +3083,10 @@ const App: React.FC = () => {
               type="button"
               onClick={() => handleNavigate(ViewState.HOME)}
               aria-current={currentView === ViewState.HOME || currentView === ViewState.MICRO_DRAMAS ? 'page' : undefined}
-              className={`flex flex-col items-center gap-0.5 px-2 py-0.5 rounded-lg transition-colors ${
-                currentView === ViewState.HOME || currentView === ViewState.MICRO_DRAMAS
+              className={`flex flex-col items-center gap-0.5 px-2 py-0.5 rounded-lg transition-colors ${currentView === ViewState.HOME || currentView === ViewState.MICRO_DRAMAS
                   ? 'text-white'
                   : 'text-zinc-400 hover:text-zinc-200'
-              }`}
+                }`}
             >
               <Home size={20} />
               <span className="text-[10px] font-bold">{t('nav.discover')}</span>
@@ -3110,9 +3095,8 @@ const App: React.FC = () => {
               type="button"
               onClick={() => handleNavigate(ViewState.WATCH_LATER)}
               aria-current={currentView === ViewState.WATCH_LATER ? 'page' : undefined}
-              className={`flex flex-col items-center gap-0.5 px-2 py-0.5 rounded-lg transition-colors ${
-                currentView === ViewState.WATCH_LATER ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
-              }`}
+              className={`flex flex-col items-center gap-0.5 px-2 py-0.5 rounded-lg transition-colors ${currentView === ViewState.WATCH_LATER ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
+                }`}
             >
               <Bookmark size={20} fill={currentView === ViewState.WATCH_LATER ? 'currentColor' : 'none'} />
               <span className="text-[10px] font-bold">{t('nav.myList')}</span>
@@ -3127,9 +3111,8 @@ const App: React.FC = () => {
                 }
               }}
               aria-current={currentView === ViewState.SETTINGS ? 'page' : undefined}
-              className={`relative flex flex-col items-center gap-0.5 px-2 py-0.5 rounded-lg transition-colors ${
-                hasActivePass ? 'text-emerald-400' : 'text-amber-400'
-              }`}
+              className={`relative flex flex-col items-center gap-0.5 px-2 py-0.5 rounded-lg transition-colors ${hasActivePass ? 'text-emerald-400' : 'text-amber-400'
+                }`}
             >
               <Ticket size={20} />
               <span className="text-[10px] font-extrabold">
@@ -3140,9 +3123,8 @@ const App: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleNavigate(ViewState.ANALYTICS)}
-                className={`flex flex-col items-center gap-0.5 px-2 py-0.5 rounded-lg transition-colors ${
-                  currentView === ViewState.ANALYTICS ? 'text-white' : 'text-zinc-400'
-                }`}
+                className={`flex flex-col items-center gap-0.5 px-2 py-0.5 rounded-lg transition-colors ${currentView === ViewState.ANALYTICS ? 'text-white' : 'text-zinc-400'
+                  }`}
               >
                 <BarChart2 size={20} />
                 <span className="text-[10px] font-bold">{t('nav.studioShort')}</span>

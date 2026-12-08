@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Baby, CheckCircle2, ChevronDown, Flame, Globe, Search, Smartphone, Ticket, UserRound, X } from 'lucide-react';
+import { Baby, CheckCircle2, ChevronDown, Flame, Globe, Moon, Search, Smartphone, Sun, Ticket, UserRound, X } from 'lucide-react';
 import { NavItem, ViewState, ViewStateOrString } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTheme } from '../contexts/ThemeContext';
 import {
   detectDefaultRegion,
   getRegionalPassCopy,
@@ -30,6 +31,7 @@ interface Props {
 
 export default function CinemaNavigation(props: Props) {
   const { language, setLanguage, t } = useLanguage();
+  const { resolvedTheme, toggleTheme } = useTheme();
   const [more, setMore] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [activePass, setActivePass] = useState<StoredPass | null>(() => getStoredPass());
@@ -215,18 +217,28 @@ export default function CinemaNavigation(props: Props) {
                 }
               }}
               title={passCopy.navPillTitle}
-              className="relative inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 font-bold text-xs px-3.5 py-1.5 shadow-lg shadow-emerald-950/40 border border-emerald-500/50 hover:border-emerald-400 hover:scale-105 active:scale-95 transition-all cursor-pointer group"
+              className="relative inline-flex shrink-0 whitespace-nowrap items-center gap-1 sm:gap-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 font-bold text-xs px-2.5 sm:px-3.5 py-1.5 shadow-lg shadow-emerald-950/40 border border-emerald-500/50 hover:border-emerald-400 hover:scale-105 active:scale-95 transition-all cursor-pointer group"
             >
               <Ticket size={13} className="text-emerald-400 group-hover:rotate-12 transition-transform" />
-              <span className="tracking-wide text-[11px] font-extrabold">
+              <span className="tracking-wide text-[10px] sm:text-[11px] font-extrabold">
                 {passCopy.navPill}
               </span>
-              <span className="relative flex h-2 w-2 ml-0.5">
+              <span className="relative hidden sm:flex h-2 w-2 ml-0.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
               </span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="inline-flex shrink-0 items-center justify-center rounded-full border border-zinc-700/80 bg-zinc-900/70 p-1.5 sm:px-2.5 sm:py-1 text-xs font-bold text-zinc-200 hover:border-zinc-500 hover:text-white transition-colors"
+          >
+            {resolvedTheme === 'dark' ? <Sun size={14} className="text-amber-300" /> : <Moon size={14} className="text-indigo-500" />}
+          </button>
 
           <button
             type="button"
@@ -374,6 +386,26 @@ export default function CinemaNavigation(props: Props) {
           >
             <Smartphone size={14} className="text-amber-400" />
             <span>{language === 'sw' ? 'Sakinisha App (0 MB)' : 'Install App (0 MB)'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              toggleTheme();
+              setMore(false);
+            }}
+            className="flex items-center gap-2"
+          >
+            {resolvedTheme === 'dark' ? <Sun size={14} className="text-amber-400" /> : <Moon size={14} className="text-indigo-500" />}
+            <span>
+              {resolvedTheme === 'dark'
+                ? language === 'sw'
+                  ? 'Mwonekano: Mwanga'
+                  : 'Theme: Light Mode'
+                : language === 'sw'
+                  ? 'Mwonekano: Giza'
+                  : 'Theme: Dark Mode'}
+            </span>
           </button>
 
           <button

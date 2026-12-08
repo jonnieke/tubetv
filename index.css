@@ -245,11 +245,11 @@
  .cinema-main-home { margin-top: 0; padding-top: 0; }
  .cinema-player-vertical { max-height: 94dvh; border-radius: 12px; border: 0; }
  [role=dialog]:has(.cinema-player-vertical) { padding: 0; }
- .cinema-nav-row { flex-wrap: wrap; padding: 10px 20px 0; height: 105px; gap: 10px; }
- .cinema-logo { font-size: 26px; margin-right: auto; }
- .cinema-nav-right { gap: 8px; }
- .cinema-nav-links { order: 4; width: 100%; height: 40px; justify-content: space-between; gap: 12px; overflow-x: auto; }
- .cinema-nav-links > button { font-size: 11px; }
+ .cinema-nav-row { flex-wrap: wrap; padding: max(8px, env(safe-area-inset-top)) 14px 4px; min-height: 94px; height: auto; gap: 6px 8px; }
+ .cinema-logo { font-size: 23px; margin-right: auto; }
+ .cinema-nav-right { gap: 6px; }
+ .cinema-nav-links { order: 4; width: 100%; height: 38px; justify-content: flex-start; gap: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+ .cinema-nav-links > button { font-size: 12px; min-height: 36px; }
  .cinema-nav-links > button[aria-current=page]::after { bottom: 0; }
  .cinema-search { display: none; }
  .cinema-mobile-search { display: block; }
@@ -464,3 +464,200 @@
 .pb-safe {
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
+
+/* Mobile-first adaptive touch scrolling and narrow-screen polish */
+html, body {
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+}
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 420px) {
+  .cinema-logo { font-size: 21px; letter-spacing: -1px; }
+  .landing-hero { min-height: clamp(350px, 56dvh, 430px); }
+  .landing-hero h1 { font-size: clamp(26px, 8.2vw, 34px); }
+  .landing-hero .cinema-actions button { padding: 9px 12px; font-size: 12px; }
+}
+
+/* ============================================================================
+   Light Mode Theme (Daylight Cinema Palette)
+   Preserves dark cinematic contrast inside video players & Hero media frames.
+   ============================================================================ */
+html[data-theme="light"] {
+  color-scheme: light;
+  --cinema-bg: #f6f7f9;
+  --cinema-cream: #111315;
+  --cinema-red: #e50923;
+}
+
+html[data-theme="light"] body,
+html[data-theme="light"] .cinema-shell,
+html[data-theme="light"] .cinema-shell main {
+  background-color: #f6f7f9 !important;
+  color: #111315 !important;
+}
+
+html[data-theme="light"] .cinema-nav {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid #e4e4e7;
+  color: #18181b;
+}
+html[data-theme="light"] .cinema-logo { color: #111315; }
+html[data-theme="light"] .cinema-nav-links > button { color: #3f3f46; }
+html[data-theme="light"] .cinema-nav-links > button[aria-current="page"],
+html[data-theme="light"] .cinema-nav-links > button:hover { color: #111315; font-weight: 700; }
+html[data-theme="light"] .cinema-search {
+  border-color: #d4d4d8;
+  background: #f4f4f5;
+  color: #18181b;
+}
+html[data-theme="light"] .cinema-search input { color: #18181b; }
+html[data-theme="light"] .cinema-account {
+  background: #f4f4f5;
+  border-color: #d4d4d8;
+  color: #18181b;
+}
+html[data-theme="light"] .cinema-more {
+  background: #ffffff;
+  border-color: #e4e4e7;
+  color: #18181b;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
+}
+html[data-theme="light"] .cinema-more > button { color: #18181b; }
+html[data-theme="light"] .cinema-more > button:hover { background: #f4f4f5; }
+
+html[data-theme="light"] .tubetv-sticky-subbar {
+  background: rgba(246, 247, 249, 0.95) !important;
+  border-bottom: 1px solid #e4e4e7;
+}
+html[data-theme="light"] .tubetv-sticky-subbar [role="tablist"] {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+}
+html[data-theme="light"] .tubetv-sticky-subbar [role="tab"][aria-selected="false"] {
+  color: #52525b !important;
+}
+html[data-theme="light"] .tubetv-sticky-subbar button.bg-zinc-900 {
+  background: #ffffff !important;
+  color: #27272a !important;
+  border-color: #d4d4d8 !important;
+}
+html[data-theme="light"] .tubetv-sticky-subbar button.bg-white {
+  background: #18181b !important;
+  color: #ffffff !important;
+  border-color: #18181b !important;
+}
+
+html[data-theme="light"] .tubetv-mobile-tabbar {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-top-color: #e4e4e7 !important;
+}
+html[data-theme="light"] .tubetv-mobile-tabbar button { color: #52525b; }
+html[data-theme="light"] .tubetv-mobile-tabbar button[aria-current="page"] { color: #e50923 !important; }
+
+/* Headings, cards & shelves in Light Mode (outside dark media/hero surfaces) */
+html[data-theme="light"] .landing-page h2,
+html[data-theme="light"] .catalogue-page h2,
+html[data-theme="light"] .catalogue-video-info h3,
+html[data-theme="light"] .cinema-series-info h3,
+html[data-theme="light"] .cinema-series-vertical h3 {
+  color: #111315 !important;
+}
+html[data-theme="light"] .catalogue-video-creator,
+html[data-theme="light"] .cinema-series-info > p,
+html[data-theme="light"] .cinema-series-vertical .text-zinc-400 {
+  color: #52525b !important;
+}
+html[data-theme="light"] .cinema-card-kicker { color: #b91c1c; }
+html[data-theme="light"] .catalogue-video-card:hover,
+html[data-theme="light"] .cinema-series-card:hover {
+  border-color: #d4d4d8;
+}
+html[data-theme="light"] .cinema-series-vertical:hover {
+  background: #ffffff !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+html[data-theme="light"] .series-details-trigger {
+  color: #18181b !important;
+  border-color: #d4d4d8 !important;
+  background: #ffffff !important;
+}
+
+/* Keep Hero banner & Cross-sell banner dark & cinematic even in Light Mode */
+html[data-theme="light"] .landing-hero,
+html[data-theme="light"] .landing-hero h1,
+html[data-theme="light"] .landing-hero p,
+html[data-theme="light"] .landing-hero button {
+  color: #ffffff;
+}
+html[data-theme="light"] .landing-hero-shade {
+  background: linear-gradient(0deg, rgba(9, 9, 11, 0.92) 0%, rgba(9, 9, 11, 0.72) 32%, transparent 72%),
+    linear-gradient(90deg, rgba(9, 9, 11, 0.92) 0%, rgba(9, 9, 11, 0.6) 44%, rgba(9, 9, 11, 0.14) 78%, rgba(9, 9, 11, 0.42));
+}
+
+/* Browse intro, Welcome strip, Footer, Series Details, Legal Pages in Light Mode */
+html[data-theme="light"] .browse-intro {
+  background: linear-gradient(120deg, #ffffff, #f3f4f6);
+  border-bottom-color: #e4e4e7;
+}
+html[data-theme="light"] .browse-intro h1 { color: #111315; }
+html[data-theme="light"] .browse-intro-eyebrow { color: #b91c1c; }
+html[data-theme="light"] .browse-intro-description,
+html[data-theme="light"] .browse-intro-count { color: #52525b; }
+html[data-theme="light"] .viewer-welcome {
+  border-bottom-color: #e4e4e7;
+}
+html[data-theme="light"] .viewer-welcome h2 { color: #111315; }
+html[data-theme="light"] .viewer-welcome span,
+html[data-theme="light"] .viewer-welcome .welcome-dismiss { color: #52525b; }
+html[data-theme="light"] .viewer-welcome .cinema-secondary {
+  background: #ffffff;
+  color: #18181b;
+  border-color: #d4d4d8;
+}
+html[data-theme="light"] .landing-footer {
+  background: #ffffff;
+  border-top-color: #e4e4e7;
+  color: #18181b;
+}
+html[data-theme="light"] .landing-footer-categories svg,
+html[data-theme="light"] .landing-footer-categories strong,
+html[data-theme="light"] .landing-signature > span {
+  color: #111315;
+}
+html[data-theme="light"] .landing-footer-categories small,
+html[data-theme="light"] .landing-footer-bottom p,
+html[data-theme="light"] .landing-footer-bottom small,
+html[data-theme="light"] .landing-footer-contact {
+  color: #52525b;
+}
+html[data-theme="light"] .series-details-panel {
+  background: #ffffff;
+  border-color: #d4d4d8;
+  color: #18181b;
+}
+html[data-theme="light"] .series-details-bar,
+html[data-theme="light"] .series-details-feature,
+html[data-theme="light"] .series-details-episodes li {
+  border-color: #e4e4e7;
+}
+html[data-theme="light"] .series-details-feature-copy h2,
+html[data-theme="light"] .series-details-episode-heading h3,
+html[data-theme="light"] .series-details-episode-copy strong {
+  color: #111315;
+}
+html[data-theme="light"] .series-details-synopsis,
+html[data-theme="light"] .series-details-meta,
+html[data-theme="light"] .series-details-episode-synopsis {
+  color: #52525b;
+}
+html[data-theme="light"] .legal-page,
+html[data-theme="light"] .legal-footer {
+  background: #f6f7f9;
+  color: #111315;
+}
+html[data-theme="light"] .legal-section p,
+html[data-theme="light"] .legal-intro { color: #3f3f46; }
+

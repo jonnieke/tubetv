@@ -19,18 +19,24 @@ export function canInstallPWA(): boolean {
 }
 
 export async function triggerPwaPrompt(): Promise<boolean> {
-  if (!globalDeferredPrompt) return false;
-  try {
-    await globalDeferredPrompt.prompt();
-    const choice = await globalDeferredPrompt.userChoice;
-    if (choice.outcome === 'accepted') {
-      globalDeferredPrompt = null;
-      return true;
+  if (globalDeferredPrompt) {
+    try {
+      await globalDeferredPrompt.prompt();
+      const choice = await globalDeferredPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        globalDeferredPrompt = null;
+        return true;
+      }
+      return false;
+    } catch (err) {
+      console.warn('PWA prompt error:', err);
     }
-  } catch (err) {
-    console.warn('PWA prompt error:', err);
   }
-  return false;
+  // No native prompt available (e.g. iOS Safari or browser menu install): open the guided install card.
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('tubetv:open-install-guide'));
+  }
+  return true;
 }
 
 export default function PWAInstallBanner() {
@@ -39,7 +45,8 @@ export default function PWAInstallBanner() {
   const [isStandalone, setIsStandalone] = useState(false);
   const [dismissed, setDismissed] = useState(true);
   const [isIOS, setIsIOS] = useState(false);
-  const [showIOSInstructions, setShowIOSInstructions] = useState(false);
+  const [showInstructions, setShowInstructions] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -67,9 +74,9 @@ export default function PWAInstallBanner() {
       const dismissedUntil = Number(localStorage.getItem('tubetv_pwa_dismissed_until') || 0);
       if (Date.now() < dismissedUntil) {
         setDismissed(true);
-        return;
+      } else {
+        setDismissed(false);
       }
-      setDismissed(false);
     } catch {
       setDismissed(false);
     }
@@ -85,21 +92,31 @@ export default function PWAInstallBanner() {
     const handleAppInstalled = () => {
       setIsStandalone(true);
       setDeferredPrompt(null);
+      setManualOpen(false);
       globalDeferredPrompt = null;
+    };
+
+    const handleOpenInstallGuide = () => {
+      setManualOpen(true);
+      setDismissed(false);
+      setShowInstructions(true);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
     window.addEventListener('appinstalled', handleAppInstalled);
+    window.addEventListener('tubetv:open-install-guide', handleOpenInstallGuide);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
       window.removeEventListener('appinstalled', handleAppInstalled);
+      window.removeEventListener('tubetv:open-install-guide', handleOpenInstallGuide);
     };
   }, []);
 
   const handleDismiss = () => {
     setDismissed(true);
-    setShowIOSInstructions(false);
+    setManualOpen(false);
+    setShowInstructions(false);
     try {
       // Dismiss for 7 days
       localStorage.setItem('tubetv_pwa_dismissed_until', String(Date.now() + 7 * 86_400_000));
@@ -114,23 +131,24 @@ export default function PWAInstallBanner() {
       const choice = await deferredPrompt.userChoice;
       if (choice.outcome === 'accepted') {
         setDismissed(true);
+        setManualOpen(false);
       }
       setDeferredPrompt(null);
       globalDeferredPrompt = null;
-    } else if (isIOS) {
-      setShowIOSInstructions(true);
+    } else {
+      setShowInstructions(true);
     }
   };
 
   if (isStandalone || dismissed) return null;
 
-  // Only show if we either have a deferred prompt (Android/Desktop) or on iOS Safari
-  if (!deferredPrompt && !isIOS) return null;
+  // Show when we have a native install prompt, on iOS Safari, or when opened from the More menu
+  if (!deferredPrompt && !isIOS && !manualOpen) return null;
 
   return (
     <aside
       aria-label="Install TubeTV Application"
-      className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-50 animate-in slide-in-from-bottom-5 duration-300"
+      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 md:left-auto md:right-6 md:bottom-6 md:max-w-md z-50 animate-in slide-in-from-bottom-5 duration-300"
     >
       <div className="relative overflow-hidden rounded-2xl border border-red-500/40 bg-zinc-950/95 p-4 shadow-2xl shadow-black/90 backdrop-blur-xl">
         {/* Glow ambient accent */}
@@ -172,16 +190,29 @@ export default function PWAInstallBanner() {
           </button>
         </div>
 
-        {showIOSInstructions && (
+        {showInstructions && (
           <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-950/30 p-3 text-xs text-amber-200">
             <p className="font-bold flex items-center gap-1.5">
               <Share2 size={13} className="text-amber-400" />
-              {language === 'sw' ? 'Jinsi ya kusakinisha kwenye iPhone:' : 'How to install on iPhone:'}
+              {isIOS
+                ? language === 'sw'
+                  ? 'Jinsi ya kusakinisha kwenye iPhone:'
+                  : 'How to install on iPhone:'
+                : language === 'sw'
+                  ? 'Jinsi ya kusakinisha TubeTV:'
+                  : 'How to install TubeTV App:'}
             </p>
-            <ol className="mt-1.5 list-decimal list-inside space-y-1 text-zinc-300">
-              <li>{language === 'sw' ? 'Bonyeza kitufe cha Share (chini ya Safari)' : 'Tap the Share button at the bottom of Safari'}</li>
-              <li>{language === 'sw' ? 'Chagua "Add to Home Screen"' : 'Select "Add to Home Screen"'}</li>
-            </ol>
+            {isIOS ? (
+              <ol className="mt-1.5 list-decimal list-inside space-y-1 text-zinc-300">
+                <li>{language === 'sw' ? 'Bonyeza kitufe cha Share (chini ya Safari)' : 'Tap the Share button at the bottom of Safari'}</li>
+                <li>{language === 'sw' ? 'Chagua "Add to Home Screen"' : 'Select "Add to Home Screen"'}</li>
+              </ol>
+            ) : (
+              <ol className="mt-1.5 list-decimal list-inside space-y-1 text-zinc-300">
+                <li>{language === 'sw' ? 'Fungua menyu ya kivinjari chako (⋮)' : 'Open your browser menu (⋮ or address bar icon)'}</li>
+                <li>{language === 'sw' ? 'Chagua "Install app" au "Add to Home screen"' : 'Tap "Install app" or "Add to Home screen"'}</li>
+              </ol>
+            )}
           </div>
         )}
 

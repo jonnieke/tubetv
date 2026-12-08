@@ -84,5 +84,12 @@ describe('Landing presentation preserves the platform', () => {
 
     const sitemapSource = readFileSync(new URL('../api/sitemap.ts', import.meta.url), 'utf8');
     expect(sitemapSource).toContain('${siteUrl}/movies');
+
+    const pwaSource = readFileSync(new URL('./PWAInstallBanner.tsx', import.meta.url), 'utf8');
+    expect(pwaSource).toContain('bottom-[calc(4.75rem+env(safe-area-inset-bottom))]');
+    expect(pwaSource).toContain('tubetv:open-install-guide');
+
+    const cssSource = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
+    expect(cssSource).toContain('html[data-theme="light"]');
   });
 });

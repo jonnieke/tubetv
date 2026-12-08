@@ -4,6 +4,7 @@ import './index.css';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LanguageProvider } from './contexts/LanguageContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { isDynamicChunkLoadError, triggerChunkRecoveryReload } from './lib/chunkRecovery';
 
 // Auto-recover from stale deployment chunk errors (404 on dynamically imported chunks)
@@ -32,15 +33,17 @@ const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
     <ErrorBoundary>
-      <LanguageProvider>
-        {window.location.pathname === '/admin/setup' ? (
-          <Suspense fallback={<div className="min-h-screen bg-zinc-950" />}>
-            <AdminInviteSetup />
-          </Suspense>
-        ) : (
-          <App />
-        )}
-      </LanguageProvider>
+      <ThemeProvider>
+        <LanguageProvider>
+          {window.location.pathname === '/admin/setup' ? (
+            <Suspense fallback={<div className="min-h-screen bg-zinc-950" />}>
+              <AdminInviteSetup />
+            </Suspense>
+          ) : (
+            <App />
+          )}
+        </LanguageProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   </React.StrictMode>,
 );
