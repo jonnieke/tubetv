@@ -97,6 +97,14 @@ export default async function handler(req: RequestWithQuery, res: ServerResponse
       categories: ['movies', 'series', 'micro dramas'],
       cta: 'Browse Genres',
     },
+    creators: {
+      path: '/creators',
+      title: 'TubeTV for Creators | Publish Kenyan Films & Micro Dramas, Earn via M-Pesa',
+      description:
+        'Partner with TubeTV to distribute your Kenyan movies, vertical micro dramas, and series across Kenya & Diaspora with transparent monthly M-Pesa royalties.',
+      categories: ['movies', 'micro dramas'],
+      cta: 'Apply to Publish on TubeTV',
+    },
   };
 
   if (landingParam && landingParam in LANDING_OG) {

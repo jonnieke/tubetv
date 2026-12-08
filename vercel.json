@@ -49,6 +49,19 @@
       ]
     },
     {
+      "source": "/.well-known/assetlinks.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {
@@ -97,7 +110,7 @@
       "destination": "/api/og?landing=cinema"
     },
     {
-      "source": "/(school-flix|kids|diaspora|shorts|education|farmers|faith|live|genres)",
+      "source": "/(school-flix|kids|diaspora|shorts|education|farmers|faith|live|genres|creators)",
       "has": [
         {
           "type": "header",

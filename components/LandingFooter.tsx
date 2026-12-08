@@ -47,6 +47,7 @@ export default function LandingFooter({
         </div>
         <div className="landing-footer-contact">
           <nav aria-label="Legal">
+            <a href="/creators">{language === 'sw' ? 'Kwa Watayarishaji' : 'For Creators'}</a>
             <a href="/privacy">{language === 'sw' ? 'Faragha' : 'Privacy'}</a>
             <a href="/terms">{language === 'sw' ? 'Masharti' : 'Terms'}</a>
           </nav>

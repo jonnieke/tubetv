@@ -1,0 +1,64 @@
+{
+  "packageId": "ke.co.tube.twa",
+  "host": "www.tube.co.ke",
+  "name": "TubeTV",
+  "launcherName": "TubeTV",
+  "display": "standalone",
+  "themeColor": "#E50923",
+  "themeColorDark": "#080C0D",
+  "navigationColor": "#080C0D",
+  "navigationColorDark": "#080C0D",
+  "navigationDividerColor": "#18181B",
+  "navigationDividerColorDark": "#18181B",
+  "backgroundColor": "#080C0D",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://www.tube.co.ke/icon-512.png",
+  "maskableIconUrl": "https://www.tube.co.ke/icon-512.png",
+  "monochromeIconUrl": "https://www.tube.co.ke/icon-192.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "tubetv-upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Micro Dramas",
+      "shortName": "Dramas",
+      "url": "https://www.tube.co.ke/",
+      "chosenIconUrl": "https://www.tube.co.ke/icon-192.png"
+    },
+    {
+      "name": "Movies & Series",
+      "shortName": "Movies",
+      "url": "https://www.tube.co.ke/movies",
+      "chosenIconUrl": "https://www.tube.co.ke/icon-192.png"
+    },
+    {
+      "name": "Shorts",
+      "shortName": "Shorts",
+      "url": "https://www.tube.co.ke/shorts",
+      "chosenIconUrl": "https://www.tube.co.ke/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://www.tube.co.ke/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": false
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://www.tube.co.ke/",
+  "minSdkVersion": 21,
+  "orientation": "default",
+  "fingerprints": []
+}

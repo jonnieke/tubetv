@@ -55,6 +55,7 @@ export default async function handler(_req: IncomingMessage, res: ServerResponse
     { loc: `${siteUrl}/faith`, changefreq: 'daily', priority: '0.85' },
     { loc: `${siteUrl}/live`, changefreq: 'daily', priority: '0.85' },
     { loc: `${siteUrl}/genres`, changefreq: 'weekly', priority: '0.8' },
+    { loc: `${siteUrl}/creators`, changefreq: 'weekly', priority: '0.9' },
     { loc: `${siteUrl}/privacy`, changefreq: 'monthly', priority: '0.4' },
     { loc: `${siteUrl}/terms`, changefreq: 'monthly', priority: '0.4' },
   ];

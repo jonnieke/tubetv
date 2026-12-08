@@ -147,6 +147,7 @@ const PaywallModal = lazyWithRetry(() => import('./components/PaywallModal'));
 const SettingsSection = lazyWithRetry(() => import('./components/SettingsSection'));
 const LiveSection = lazyWithRetry(() => import('./components/LiveSection'));
 const FilmmakerSubmissionModal = lazyWithRetry(() => import('./components/FilmmakerSubmissionModal'));
+const CreatorsLandingPage = lazyWithRetry(() => import('./components/CreatorsLandingPage'));
 
 const DEMO_VIDEO_URL = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
 const DEMO_VIDEOS = MOCK_VIDEOS.map((video) => ({
@@ -1410,17 +1411,46 @@ const App: React.FC = () => {
 
   const userPhone = currentUser?.phone || null;
 
-  // Render statutory legal pages immediately without blocking on auth or catalogue network calls
-  const legalKind =
-    typeof window !== 'undefined'
-      ? window.location.pathname === '/privacy'
-        ? 'privacy'
-        : window.location.pathname === '/terms'
-          ? 'terms'
-          : null
-      : null;
-  if (legalKind) {
-    return <LegalPage kind={legalKind} />;
+  // Render statutory legal pages & /creators partner page immediately without blocking on catalogue load
+  const [standaloneRoute, setStandaloneRoute] = useState<'privacy' | 'terms' | 'creators' | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const p = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+    if (p === '/privacy') return 'privacy';
+    if (p === '/terms') return 'terms';
+    if (p === '/creators') return 'creators';
+    return null;
+  });
+  useEffect(() => {
+    const syncStandalone = () => {
+      const p = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+      if (p === '/privacy') setStandaloneRoute('privacy');
+      else if (p === '/terms') setStandaloneRoute('terms');
+      else if (p === '/creators') setStandaloneRoute('creators');
+      else setStandaloneRoute(null);
+    };
+    window.addEventListener('popstate', syncStandalone);
+    return () => window.removeEventListener('popstate', syncStandalone);
+  }, []);
+  if (standaloneRoute === 'privacy' || standaloneRoute === 'terms') {
+    return <LegalPage kind={standaloneRoute} />;
+  }
+  if (standaloneRoute === 'creators') {
+    return (
+      <Suspense fallback={<LoadingPanel label={t('common.loading')} />}>
+        <CreatorsLandingPage
+          onBackHome={() => {
+            window.history.pushState({}, '', '/');
+            setStandaloneRoute(null);
+            setCurrentView(ViewState.HOME);
+          }}
+          onOpenPortal={() => {
+            window.history.pushState({}, '', '/');
+            setStandaloneRoute(null);
+            handleNavigate(ViewState.SETTINGS, 'creator');
+          }}
+        />
+      </Suspense>
+    );
   }
 
   if (isAuthLoading) {

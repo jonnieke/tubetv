@@ -26,6 +26,14 @@ dist-ssr
 *.sln
 *.sw?
 
+# Android TWA signing keys & build outputs (never commit keystores or binaries)
+android-twa/*.keystore
+android-twa/*.jks
+android-twa/*.aab
+android-twa/*.apk
+android-twa/app/build/
+android-twa/.gradle/
+
 .vercel
 
 supabase/.temp/

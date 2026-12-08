@@ -7,6 +7,7 @@ import LandingCrossCta from './LandingCrossCta';
 import LandingFooter from './LandingFooter';
 import MicroDramaComingSoon from './MicroDramaComingSoon';
 import ViewerWelcome from './ViewerWelcome';
+import CreatorsLandingPage from './CreatorsLandingPage';
 import type { Video } from '../types';
 
 const video: Video = { id: 'real', title: 'Real catalogue title', category: 'Movies', author: 'Creator', description: 'Published synopsis', thumbnail: '/real.jpg', views: 10, duration: '24:00', isPremium: false };
@@ -91,5 +92,19 @@ describe('Landing presentation preserves the platform', () => {
 
     const cssSource = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
     expect(cssSource).toContain('html[data-theme="light"]');
+  });
+
+  it('renders the /creators partner recruitment page and ships valid Android TWA assetlinks', () => {
+    const html = renderToStaticMarkup(
+      <CreatorsLandingPage onBackHome={() => {}} onOpenPortal={() => {}} />,
+    );
+    expect(html).toContain('Get Paid via M-Pesa Every Month');
+    expect(html).toContain('Submit Your Film or Series');
+    expect(html).toContain('Vertical Micro Dramas (9:16)');
+
+    const assetlinks = JSON.parse(
+      readFileSync(new URL('../public/.well-known/assetlinks.json', import.meta.url), 'utf8'),
+    );
+    expect(assetlinks[0]?.target?.package_name).toBe('ke.co.tube.twa');
   });
 });
