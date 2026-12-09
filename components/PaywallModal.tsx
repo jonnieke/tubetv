@@ -174,6 +174,10 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const [errorMessage, setErrorMessage] = useState('');
   const [paystackAuthUrl, setPaystackAuthUrl] = useState('');
   const [paystackRef, setPaystackRef] = useState('');
+  const [verifyingCardNow, setVerifyingCardNow] = useState(false);
+  const [cardVerifyHint, setCardVerifyHint] = useState('');
+  const paystackSessionRef = useRef<{ reference: string; checkoutToken: string; id: string } | null>(null);
+  const verifyInFlightRef = useRef(false);
   const [deviceConflict, setDeviceConflict] = useState(false);
   const [restoreExpiredInfo, setRestoreExpiredInfo] = useState<{ tier?: string; phone?: string } | null>(null);
   const [showAdvancedRef, setShowAdvancedRef] = useState(false);
@@ -693,9 +697,112 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const activeRegion = REGIONAL_PRICING[regionCode] || REGIONAL_PRICING.KE;
   const activePlan = SUBSCRIPTION_PLANS[selectedPlan];
 
+  const completePaystackSuccess = () => {
+    clearTimers();
+    try {
+      sessionStorage.removeItem('tubetv_pending_paystack_ref');
+    } catch {}
+    paystackSessionRef.current = null;
+    setVerifyingCardNow(false);
+    setCardVerifyHint('');
+    setErrorMessage('');
+    setStatus('completed');
+    trackEvent('paywall_completed', {
+      videoId: video?.id || 'pass_direct',
+      plan: selectedPlan,
+      channel: 'paystack',
+    });
+    completeTimerRef.current = setTimeout(() => {
+      onSuccess();
+    }, 550);
+  };
+
+  const verifyPaystackPaymentNow = async (opts?: { manual?: boolean; fromCallback?: boolean }) => {
+    const session = paystackSessionRef.current;
+    const ref = session?.reference || paystackRef;
+    if (!ref || verifyInFlightRef.current) return;
+    verifyInFlightRef.current = true;
+    if (opts?.manual || opts?.fromCallback) {
+      setVerifyingCardNow(true);
+      setCardVerifyHint('');
+      setErrorMessage('');
+    }
+    try {
+      if (session) {
+        const poll = await fetchPaystackStatus(session.reference, session.checkoutToken, session.id);
+        const txStatus = poll.transaction.status;
+        if (txStatus === 'succeeded' && poll.pass?.token) {
+          completePaystackSuccess();
+          return;
+        }
+        if (txStatus === 'failed') {
+          clearTimers();
+          setStatus('error');
+          setErrorMessage(
+            poll.transaction.result_description || 'Payment was declined or cancelled. You were not charged.',
+          );
+          trackEvent('paywall_failed', {
+            videoId: video?.id || 'pass_direct',
+            plan: selectedPlan,
+            channel: 'paystack',
+            reason: 'declined',
+          });
+          return;
+        }
+      }
+
+      // On manual tap or Paystack callback, also run direct server-side Paystack verification via restorePaystackPass
+      if (opts?.manual || opts?.fromCallback) {
+        try {
+          const restored = await restorePaystackPass(ref);
+          if (restored?.token) {
+            completePaystackSuccess();
+            return;
+          }
+        } catch {
+          // Still awaiting bank confirmation
+        }
+        if (opts?.manual) {
+          setCardVerifyHint(
+            language === 'sw'
+              ? 'Benki yako bado inathibitisha muamala. Subiri sekunde 5–10 kisha gusa tena "Thibitisha na Fungua Sasa".'
+              : 'Your bank is still finalizing approval. Wait 5–10 seconds and tap "Activate Now" again — we are also checking automatically.',
+          );
+        }
+      }
+    } catch {
+      if (opts?.manual) {
+        setCardVerifyHint(
+          language === 'sw'
+            ? 'Mtandao umesitasita. Gusa "Thibitisha na Fungua Sasa" tena baada ya sekunde chache.'
+            : 'Temporary network delay. Tap "Activate Now" again in a few seconds.',
+        );
+      }
+    } finally {
+      verifyInFlightRef.current = false;
+      setVerifyingCardNow(false);
+    }
+  };
+
+  // Auto-verify immediately when the user returns from a bank 3D-Secure SMS / banking app
+  useEffect(() => {
+    if (paymentMethod !== 'paystack' || !paystackRef || status === 'completed') return;
+    const onReturn = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      void verifyPaystackPaymentNow();
+    };
+    window.addEventListener('focus', onReturn);
+    document.addEventListener('visibilitychange', onReturn);
+    return () => {
+      window.removeEventListener('focus', onReturn);
+      document.removeEventListener('visibilitychange', onReturn);
+    };
+  }, [paymentMethod, paystackRef, status]);
+
   const handlePaystackCheckout = async (preferApplePay = false) => {
     clearTimers();
     setErrorMessage('');
+    setCardVerifyHint('');
 
     const cleanEmail = email.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -746,7 +853,15 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
         throw new Error('Unable to initialize Paystack checkout session.');
       }
 
+      paystackSessionRef.current = {
+        reference: result.reference,
+        checkoutToken: result.checkoutToken,
+        id: result.id,
+      };
       setPaystackRef(result.reference);
+      try {
+        sessionStorage.setItem('tubetv_pending_paystack_ref', result.reference);
+      } catch {}
       if (result.authorizationUrl) {
         setPaystackAuthUrl(result.authorizationUrl);
       }
@@ -770,10 +885,12 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
               access_code: result.accessCode,
               channels: ['card', 'apple_pay', 'mobile_money'],
               callback: () => {
-                // Polling below will verify and complete
+                // Immediately verify and activate pass as soon as Paystack confirms (even after long 3DS OTP!)
+                void verifyPaystackPaymentNow({ fromCallback: true });
               },
               onClose: () => {
-                // Polling continues
+                // Check immediately in case payment succeeded right before the popup closed
+                void verifyPaystackPaymentNow();
               },
             });
             handler.openIframe();
@@ -799,52 +916,20 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
       setStatus('prompt_sent');
 
-      // Poll status until verified
+      // Extended 5-minute polling window (100 attempts x 3s) to comfortably cover 3D-Secure bank OTP flows
       let attempts = 0;
-      const maxAttempts = 60; // 120 seconds total (2s intervals)
+      const maxAttempts = 100;
       pollIntervalRef.current = setInterval(async () => {
         attempts += 1;
-        try {
-          const poll = await fetchPaystackStatus(result.reference, result.checkoutToken, result.id);
-          const txStatus = poll.transaction.status;
+        await verifyPaystackPaymentNow();
 
-          if (txStatus === 'succeeded' && poll.pass?.token) {
-            clearTimers();
-            setStatus('completed');
-            trackEvent('paywall_completed', {
-              videoId: video?.id || 'pass_direct',
-              plan: selectedPlan,
-              channel: 'paystack',
-            });
-            completeTimerRef.current = setTimeout(() => {
-              onSuccess();
-            }, 900);
-            return;
-          }
-
-          if (txStatus === 'failed') {
-            clearTimers();
-            setStatus('error');
-            setErrorMessage(
-              poll.transaction.result_description || 'Payment was declined or cancelled. You were not charged.',
-            );
-            trackEvent('paywall_failed', {
-              videoId: video?.id || 'pass_direct',
-              plan: selectedPlan,
-              channel: 'paystack',
-              reason: 'declined',
-            });
-            return;
-          }
-        } catch {
-          // Keep polling during transient network errors
-        }
-
-        if (attempts >= maxAttempts) {
+        if (attempts >= maxAttempts && paystackSessionRef.current) {
           clearTimers();
           setStatus('error');
           setErrorMessage(
-            'Payment verification timed out. If you received a confirmation SMS or debit, click "Restore Pass" to activate immediately.',
+            language === 'sw'
+              ? 'Uthibitisho wa benki umechukua muda mrefu kuliko kawaida. Ikiwa tayari umelipa, gusa kitufe cha kijani hapa chini kufungua pasi yako papo hapo.'
+              : 'Bank 3D-Secure verification took longer than usual. If your card was approved, tap the green button below to activate your pass immediately.',
           );
           trackEvent('paywall_failed', {
             videoId: video?.id || 'pass_direct',
@@ -853,7 +938,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
             reason: 'poll_timeout',
           });
         }
-      }, 2000);
+      }, 3000);
     } catch (err: unknown) {
       clearTimers();
       const message =
@@ -1197,7 +1282,120 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
             </div>
 
             {mode === 'buy' ? (
-              isAlreadyMaxTier ? (
+              paymentMethod === 'paystack' && paystackRef && (status === 'prompt_sent' || status === 'error') ? (
+                <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-blue-950/40 via-zinc-900/90 to-zinc-950 border border-blue-500/35 text-center space-y-4 animate-in fade-in">
+                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-400/35 text-blue-300 mx-auto">
+                    {verifyingCardNow || status === 'prompt_sent' ? (
+                      <Loader2 size={24} className="animate-spin text-blue-400" />
+                    ) : (
+                      <CreditCard size={24} className="text-amber-300" />
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <h3 className="text-base font-black text-white">
+                      {verifyingCardNow
+                        ? language === 'sw'
+                          ? 'Inathibitisha Malipo ya Kadi...'
+                          : 'Confirming Your Card Payment...'
+                        : status === 'error'
+                          ? language === 'sw'
+                            ? 'Bado Unasubiri Uthibitisho wa Benki?'
+                            : 'Finished Bank Verification?'
+                          : language === 'sw'
+                            ? 'Kamilisha Uthibitisho wa Benki (3D-Secure)'
+                            : 'Complete Your Bank Verification (3D-Secure)'}
+                    </h3>
+                    <p className="text-xs text-zinc-300 leading-relaxed max-w-xs mx-auto">
+                      {errorMessage ||
+                        (language === 'sw'
+                          ? 'Benki yako inaweza kutuma nambari ya OTP (dakika 1–3). Ukishamaliza malipo, video yako itafunguka moja kwa moja.'
+                          : 'Card banks often send a quick 3D-Secure / OTP check (1–3 mins). As soon as your bank approves, your video will unlock automatically.')}
+                    </p>
+                  </div>
+
+                  {/* 3-Step Visual Progress */}
+                  <div className="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
+                    <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/40 py-2 px-1.5 text-emerald-300">
+                      ✓ 1. Card Form
+                    </div>
+                    <div className="rounded-xl border border-blue-400/50 bg-blue-950/50 py-2 px-1.5 text-blue-200 animate-pulse">
+                      2. Bank OTP
+                    </div>
+                    <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 py-2 px-1.5 text-zinc-400">
+                      3. Auto-Play
+                    </div>
+                  </div>
+
+                  {cardVerifyHint && (
+                    <p className="text-[11px] text-amber-200 bg-amber-950/50 border border-amber-500/35 rounded-xl px-3 py-2 leading-snug">
+                      {cardVerifyHint}
+                    </p>
+                  )}
+
+                  {/* Primary 1-Tap Instant Activate Button (Zero Scrolling, No Phone/Receipt Needed!) */}
+                  <div className="space-y-2 pt-1">
+                    <button
+                      type="button"
+                      disabled={verifyingCardNow}
+                      onClick={() => void verifyPaystackPaymentNow({ manual: true })}
+                      className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/50 transition-all cursor-pointer"
+                    >
+                      {verifyingCardNow ? (
+                        <Loader2 size={16} className="animate-spin" />
+                      ) : (
+                        <CheckCircle2 size={16} />
+                      )}
+                      <span>
+                        {verifyingCardNow
+                          ? language === 'sw'
+                            ? 'Inakagua malipo...'
+                            : 'Checking with bank...'
+                          : language === 'sw'
+                            ? 'Nimelipa Tayari — Fungua Pasi Sasa'
+                            : "I've Paid — Activate Pass Now"}
+                      </span>
+                    </button>
+
+                    {paystackAuthUrl && (
+                      <a
+                        href={paystackAuthUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-2.5 rounded-xl border border-blue-500/40 bg-blue-950/40 hover:bg-blue-900/50 text-blue-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        <ExternalLink size={13} />
+                        <span>
+                          {language === 'sw'
+                            ? 'Fungua Tena Dirisha la Kadi'
+                            : 'Re-open Card Payment Window'}
+                        </span>
+                      </a>
+                    )}
+
+                    <div className="flex items-center justify-between pt-1 text-[11px] text-zinc-400">
+                      <span className="font-mono text-[10px] text-zinc-500 truncate max-w-[55%]">
+                        Ref: {paystackRef}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          clearTimers();
+                          paystackSessionRef.current = null;
+                          setPaystackRef('');
+                          setPaystackAuthUrl('');
+                          setErrorMessage('');
+                          setCardVerifyHint('');
+                          setStatus('idle');
+                        }}
+                        className="text-zinc-300 hover:text-white underline cursor-pointer"
+                      >
+                        {language === 'sw' ? 'Badili njia ya malipo' : 'Change payment method'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : isAlreadyMaxTier ? (
                 <div className="p-5 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 text-center space-y-3 animate-in fade-in">
                   <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center">
                     <CheckCircle2 size={26} />
