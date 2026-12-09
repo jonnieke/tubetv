@@ -1,41 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="TubeTV">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="46%" r="58%">
-      <stop offset="0%" stop-color="#2b080d" />
-      <stop offset="65%" stop-color="#0d0b0d" />
-      <stop offset="100%" stop-color="#080c0d" />
-    </radialGradient>
-    <linearGradient id="ribbonBright" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ff1e38" />
-      <stop offset="100%" stop-color="#e50923" />
+    <linearGradient id="shieldRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0162f" />
+      <stop offset="100%" stop-color="#d90720" />
     </linearGradient>
-    <linearGradient id="ribbonDeep" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#b9061b" />
-      <stop offset="100%" stop-color="#7f0412" />
+    <linearGradient id="shieldGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#f59e0b" />
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)" />
-  <g transform="translate(74, 72) scale(3.05)">
+  <rect width="512" height="512" rx="112" fill="#080c0d" />
+  <g transform="translate(56, 48) scale(3.4)">
     <path
-      d="M 16 28 C 16 20 22 16 30 16 H 78 L 106 36 C 110 39 110 45 106 48 L 78 68 H 72 V 98 C 72 106 66 110 58 110 H 50 C 42 110 38 106 38 98 V 48 H 30 C 22 48 16 44 16 36 Z"
-      fill="url(#ribbonDeep)"
+      d="M 48 10 C 16 37, 16 83, 48 110"
+      fill="none"
+      stroke="url(#shieldGold)"
+      stroke-width="6.5"
+      stroke-linecap="round"
     />
     <path
-      d="M 16 26 C 16 20 21 16 27 16 H 76 L 104 36 C 109 39.5 109 44.5 104 48 L 76 68 L 76 52 L 90 42 L 76 32 H 28 C 21 32 16 31 16 26 Z"
-      fill="url(#ribbonBright)"
+      d="M 65 10 C 102 35, 102 85, 65 110 C 28 85, 28 35, 65 10 Z"
+      fill="url(#shieldRed)"
     />
     <path
-      d="M 24 30 H 48 C 56 30 60 35 60 44 V 102 C 60 107 56 110 50 110 H 44 C 39 110 36 107 36 102 V 46 H 24 C 19 46 16 43 16 38 C 16 33 19 30 24 30 Z"
-      fill="url(#ribbonBright)"
-    />
-    <path
-      d="M 27 36 H 75 L 84 42 L 75 48 H 60 V 96 C 60 99 57 101 54 101 V 46 C 54 41 51 39 46 39 H 27 Z"
-      fill="#080c0d"
-      fill-opacity="0.45"
-    />
-    <path
-      d="M 78 20 L 105 39 C 108 41 108 43 105 45 L 78 64 Z"
-      fill="url(#ribbonBright)"
+      d="M 57 44 L 82 60 L 57 76 Z"
+      fill="#ffffff"
+      stroke="#ffffff"
+      stroke-width="2"
+      stroke-linejoin="round"
     />
   </g>
 </svg>

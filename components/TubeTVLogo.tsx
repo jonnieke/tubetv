@@ -6,8 +6,9 @@ interface MarkProps {
 }
 
 /**
- * Concept 1 — TubeTV Crimson Play Ribbon "T" Monogram.
- * Folded crimson-red ribbon forming a bold "T" whose top-right wing tapers into a forward Play triangle.
+ * Concept 3 — TubeTV Afro-Modern Shield Play Portal.
+ * East African shield silhouette in crimson red (#E50923) with a centered white Play triangle
+ * and a refined warm-gold (#F59E0B) left accent arc.
  */
 export const TubeTVMark: React.FC<MarkProps> = ({ className = '', size = 28 }) => (
   <svg
@@ -19,41 +20,35 @@ export const TubeTVMark: React.FC<MarkProps> = ({ className = '', size = 28 }) =
     className={`shrink-0 ${className}`}
   >
     <defs>
-      <linearGradient id="tubetv-ribbon-bright" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#ff1e38" />
-        <stop offset="100%" stopColor="#e50923" />
+      <linearGradient id="tubetv-shield-red" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#f0162f" />
+        <stop offset="100%" stopColor="#d90720" />
       </linearGradient>
-      <linearGradient id="tubetv-ribbon-deep" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stopColor="#b9061b" />
-        <stop offset="100%" stopColor="#7f0412" />
+      <linearGradient id="tubetv-shield-gold" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stopColor="#fbbf24" />
+        <stop offset="100%" stopColor="#f59e0b" />
       </linearGradient>
     </defs>
-    {/* Deep fold shadow (back layer of folded ribbon T) */}
+    {/* Warm-gold left accent arc */}
     <path
-      d="M 16 28 C 16 20 22 16 30 16 H 78 L 106 36 C 110 39 110 45 106 48 L 78 68 H 72 V 98 C 72 106 66 110 58 110 H 50 C 42 110 38 106 38 98 V 48 H 30 C 22 48 16 44 16 36 Z"
-      fill="url(#tubetv-ribbon-deep)"
-      opacity="0.92"
+      d="M 48 10 C 16 37, 16 83, 48 110"
+      fill="none"
+      stroke="url(#tubetv-shield-gold)"
+      strokeWidth="6.5"
+      strokeLinecap="round"
     />
-    {/* Front bright ribbon bar + forward Play triangle wing */}
+    {/* Bold crimson East African shield oval-diamond portal */}
     <path
-      d="M 16 26 C 16 20 21 16 27 16 H 76 L 104 36 C 109 39.5 109 44.5 104 48 L 76 68 L 76 52 L 90 42 L 76 32 H 28 C 21 32 16 31 16 26 Z"
-      fill="url(#tubetv-ribbon-bright)"
+      d="M 65 10 C 102 35, 102 85, 65 110 C 28 85, 28 35, 65 10 Z"
+      fill="url(#tubetv-shield-red)"
     />
-    {/* Left-to-stem folded ribbon loop */}
+    {/* Crisp centered white Play triangle */}
     <path
-      d="M 24 30 H 48 C 56 30 60 35 60 44 V 102 C 60 107 56 110 50 110 H 44 C 39 110 36 107 36 102 V 46 H 24 C 19 46 16 43 16 38 C 16 33 19 30 24 30 Z"
-      fill="url(#tubetv-ribbon-bright)"
-    />
-    {/* Inner dark ribbon slit for unmistakable folded 3D depth */}
-    <path
-      d="M 27 36 H 75 L 84 42 L 75 48 H 60 V 96 C 60 99 57 101 54 101 V 46 C 54 41 51 39 46 39 H 27 Z"
-      fill="#080c0d"
-      fillOpacity="0.45"
-    />
-    {/* Crisp forward Play arrowhead highlight */}
-    <path
-      d="M 78 20 L 105 39 C 108 41 108 43 105 45 L 78 64 Z"
-      fill="url(#tubetv-ribbon-bright)"
+      d="M 57 44 L 82 60 L 57 76 Z"
+      fill="#ffffff"
+      stroke="#ffffff"
+      strokeWidth="2"
+      strokeLinejoin="round"
     />
   </svg>
 );
