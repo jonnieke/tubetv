@@ -12,6 +12,7 @@ import {
 } from '../lib/subscriptions';
 import type { TranslationKey } from '../translations';
 import { triggerPwaPrompt } from './PWAInstallBanner';
+import TubeTVLogo from './TubeTVLogo';
 
 interface Props {
   view: ViewStateOrString;
@@ -94,7 +95,7 @@ export default function CinemaNavigation(props: Props) {
             }
           }}
         >
-          Tube<span>TV</span>
+          <TubeTVLogo iconSize={28} />
         </button>
         <nav className="cinema-nav-links" aria-label="Main navigation">
           <button

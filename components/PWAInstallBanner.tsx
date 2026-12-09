@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Download, Share2, Smartphone, X } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { trackEvent } from '../lib/analytics';
+import { TubeTVMark } from './TubeTVLogo';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -156,8 +157,8 @@ export default function PWAInstallBanner() {
 
         <div className="relative flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 via-rose-600 to-amber-600 text-white shadow-lg shadow-red-950/70 border border-amber-300/30">
-              <span className="font-extrabold text-base tracking-tight">Tube</span>
+            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#080c0d] text-white shadow-lg shadow-red-950/70 border border-red-500/35">
+              <TubeTVMark size={30} />
               <span className="absolute -bottom-1 -right-1 rounded-full bg-amber-400 p-0.5 text-zinc-950 shadow">
                 <Smartphone size={10} />
               </span>

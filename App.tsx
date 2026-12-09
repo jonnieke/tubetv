@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import CinemaNavigation from './components/CinemaNavigation';
+import TubeTVLogo from './components/TubeTVLogo';
 import LandingHero from './components/LandingHero';
 import LandingCrossCta from './components/LandingCrossCta';
 import LandingFooter from './components/LandingFooter';
@@ -2613,7 +2614,7 @@ const App: React.FC = () => {
                       ←
                     </button>
                     <span className="cinema-logo">
-                      Tube<span>TV</span>
+                      <TubeTVLogo iconSize={24} />
                     </span>
                     <div className="flex items-center gap-1.5 sm:gap-2 mr-9">
                       <button

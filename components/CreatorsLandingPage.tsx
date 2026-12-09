@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { setPageMetadata } from '../lib/seo';
+import TubeTVLogo from './TubeTVLogo';
 
 const FilmmakerSubmissionModal = lazy(() => import('./FilmmakerSubmissionModal'));
 
@@ -101,7 +102,7 @@ export default function CreatorsLandingPage({ onBackHome, onOpenPortal }: Creato
           className="cinema-logo cursor-pointer"
           aria-label="TubeTV home"
         >
-          Tube<span>TV</span>
+          <TubeTVLogo iconSize={26} />
         </button>
         <div className="flex items-center gap-3">
           <button

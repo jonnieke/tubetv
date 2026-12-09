@@ -2,6 +2,7 @@ import React from 'react';
 import { BookOpen, Clapperboard, Monitor, Radio, Smartphone, SquarePlay } from 'lucide-react';
 import { ViewState, ViewStateOrString } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
+import TubeTVLogo from './TubeTVLogo';
 
 const destinations = [
   { label: 'Movies', swLabel: 'Filamu', caption: 'Bigger worlds.', swCaption: 'Ulimwengu mpana.', icon: Clapperboard, view: ViewState.ORIGINALS, category: 'Movies' },
@@ -40,7 +41,7 @@ export default function LandingFooter({
       <div className="landing-footer-bottom">
         <div>
           <span className="cinema-logo">
-            Tube<span>TV</span>
+            <TubeTVLogo iconSize={26} />
           </span>
           <p>{language === 'sw' ? 'Hadithi za kweli. Kesho iliyo bora.' : 'Real stories. Bigger tomorrows.'}</p>
           <small>{language === 'sw' ? 'Hadithi za Kenya. Afrika yenye mwanga.' : 'Kenyan stories. A brighter Africa.'}</small>
