@@ -113,6 +113,8 @@ import {
   type SubscriptionPlanCode,
 } from './lib/subscriptions';
 import type { SettingsTabId } from './components/SettingsSection';
+import type { ContactTopic } from './components/ContactModal';
+import type { AskTubeActionTarget } from './components/AskTubeWidget';
 import { TranslationKey } from './translations';
 import { SectionErrorBoundary } from './components/ErrorBoundary';
 import { MicroDramaPlayerLayout } from './components/MicroDramaPlayerLayout';
@@ -149,6 +151,8 @@ const SettingsSection = lazyWithRetry(() => import('./components/SettingsSection
 const LiveSection = lazyWithRetry(() => import('./components/LiveSection'));
 const FilmmakerSubmissionModal = lazyWithRetry(() => import('./components/FilmmakerSubmissionModal'));
 const CreatorsLandingPage = lazyWithRetry(() => import('./components/CreatorsLandingPage'));
+const ContactModal = lazyWithRetry(() => import('./components/ContactModal'));
+const AskTubeWidget = lazyWithRetry(() => import('./components/AskTubeWidget'));
 
 const DEMO_VIDEO_URL = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
 const DEMO_VIDEOS = MOCK_VIDEOS.map((video) => ({
@@ -240,13 +244,35 @@ const App: React.FC = () => {
     }
     return 'micro-dramas';
   });
-  const [initialCreatorCode] = useState<string>(() => {
+  const [initialCreatorCode, setInitialCreatorCode] = useState<string>(() => {
     if (typeof window === 'undefined') return '';
     return new URLSearchParams(window.location.search).get('creator_code') || '';
   });
   const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTabId>(() =>
     initialCreatorCode ? 'creator' : 'general'
   );
+  const [contactModal, setContactModal] = useState<{
+    open: boolean;
+    topic?: ContactTopic;
+    subject?: string;
+    message?: string;
+    source?: string;
+  }>({ open: false });
+
+  const openContactModal = (opts?: {
+    topic?: ContactTopic;
+    subject?: string;
+    message?: string;
+    source?: string;
+  }) => {
+    setContactModal({
+      open: true,
+      topic: opts?.topic ?? 'general',
+      subject: opts?.subject ?? '',
+      message: opts?.message ?? '',
+      source: opts?.source ?? 'contact_form',
+    });
+  };
   const [selectedShortId, setSelectedShortId] = useState<string | undefined>(() => {
     if (typeof window === 'undefined') return undefined;
     return new URLSearchParams(window.location.search).get('short') || undefined;
@@ -1412,13 +1438,14 @@ const App: React.FC = () => {
 
   const userPhone = currentUser?.phone || null;
 
-  // Render statutory legal pages & /creators partner page immediately without blocking on catalogue load
-  const [standaloneRoute, setStandaloneRoute] = useState<'privacy' | 'terms' | 'creators' | null>(() => {
+  // Render statutory legal pages, /creators partner page, & /contact immediately without blocking on catalogue load
+  const [standaloneRoute, setStandaloneRoute] = useState<'privacy' | 'terms' | 'creators' | 'contact' | null>(() => {
     if (typeof window === 'undefined') return null;
     const p = window.location.pathname.toLowerCase().replace(/\/+$/, '');
     if (p === '/privacy') return 'privacy';
     if (p === '/terms') return 'terms';
     if (p === '/creators') return 'creators';
+    if (p === '/contact') return 'contact';
     return null;
   });
   useEffect(() => {
@@ -1427,13 +1454,60 @@ const App: React.FC = () => {
       if (p === '/privacy') setStandaloneRoute('privacy');
       else if (p === '/terms') setStandaloneRoute('terms');
       else if (p === '/creators') setStandaloneRoute('creators');
+      else if (p === '/contact') setStandaloneRoute('contact');
       else setStandaloneRoute(null);
     };
     window.addEventListener('popstate', syncStandalone);
     return () => window.removeEventListener('popstate', syncStandalone);
   }, []);
+
+  const openCreatorsPage = () => {
+    window.history.pushState({}, '', '/creators');
+    setStandaloneRoute('creators');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleAskTubeAction = (target: AskTubeActionTarget, contextSummary?: string) => {
+    if (target === 'home') {
+      handleNavigate(ViewState.HOME);
+    } else if (target === 'movies') {
+      handleNavigate(ViewState.ORIGINALS);
+    } else if (target === 'creators') {
+      openCreatorsPage();
+    } else if (target === 'creator_portal') {
+      handleNavigate(ViewState.SETTINGS, 'creator');
+    } else if (target === 'apply_creator') {
+      setShowFilmmakerForm(true);
+    } else if (target === 'buy_pass' || target === 'restore_pass') {
+      setShowBuyPassModal(true);
+    } else if (target === 'settings') {
+      handleNavigate(ViewState.SETTINGS, 'general');
+    } else if (target === 'contact') {
+      openContactModal({
+        topic: contextSummary ? 'ask_tube_escalation' : 'general',
+        subject: contextSummary ? 'Ask Tube Support Follow-Up' : '',
+        message: contextSummary || '',
+        source: contextSummary ? 'ask_tube' : 'contact_form',
+      });
+    }
+  };
+
   if (standaloneRoute === 'privacy' || standaloneRoute === 'terms') {
     return <LegalPage kind={standaloneRoute} />;
+  }
+  if (standaloneRoute === 'contact') {
+    return (
+      <Suspense fallback={<LoadingPanel label={t('common.loading')} />}>
+        <ContactModal
+          standalone
+          onClose={() => {
+            window.history.pushState({}, '', '/');
+            setStandaloneRoute(null);
+            setCurrentView(ViewState.HOME);
+          }}
+        />
+      </Suspense>
+    );
   }
   if (standaloneRoute === 'creators') {
     return (
@@ -1444,10 +1518,20 @@ const App: React.FC = () => {
             setStandaloneRoute(null);
             setCurrentView(ViewState.HOME);
           }}
-          onOpenPortal={() => {
+          onOpenPortal={(code) => {
+            if (code) setInitialCreatorCode(code);
             window.history.pushState({}, '', '/');
             setStandaloneRoute(null);
             handleNavigate(ViewState.SETTINGS, 'creator');
+          }}
+          onOpenContact={() => {
+            window.history.pushState({}, '', '/');
+            setStandaloneRoute(null);
+            openContactModal({
+              topic: 'creator_access',
+              subject: 'Creator Access & Onboarding',
+              source: 'creators_page',
+            });
           }}
         />
       </Suspense>
@@ -1651,12 +1735,40 @@ const App: React.FC = () => {
         if (!isAdmin) {
           return (
             <div className="h-full flex flex-col items-center justify-center p-8 text-center">
-              <UploadCloud className="w-12 h-12 text-zinc-600 mb-4" />
-              <h2 className="text-2xl font-bold text-white mb-2">Creator uploads are invite-only</h2>
-              <p className="text-zinc-400 max-w-md">
-                TubeTV is approving creators before opening uploads. This keeps the library trusted while creator tools
-                are finalized.
+              <UploadCloud className="w-12 h-12 text-red-500 mb-4" />
+              <h2 className="text-2xl font-bold text-white mb-2">TubeTV Creatives Access</h2>
+              <p className="text-zinc-400 max-w-md text-sm leading-relaxed">
+                Ready to publish your Kenyan film, series, or vertical micro drama? Submit your screener for fast 48-hour approval, or unlock your Creator Portal with your <span className="font-mono text-zinc-200">TUBE-XXXX</span> access code.
               </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate(ViewState.SETTINGS, 'creator')}
+                  className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-5 py-2.5 transition-colors cursor-pointer"
+                >
+                  Open Creator Portal (Enter Code)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowFilmmakerForm(true)}
+                  className="rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm px-5 py-2.5 transition-colors cursor-pointer"
+                >
+                  Apply to Publish
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openContactModal({
+                      topic: 'creator_access',
+                      subject: 'Creator Access & Onboarding',
+                      source: 'creator_upload_gate',
+                    })
+                  }
+                  className="rounded-xl border border-zinc-700 hover:border-red-500 text-zinc-200 font-semibold text-sm px-4 py-2.5 transition-colors cursor-pointer"
+                >
+                  Contact Creator Desk
+                </button>
+              </div>
             </div>
           );
         }
@@ -1686,11 +1798,27 @@ const App: React.FC = () => {
         if (!isAdmin) {
           return (
             <div className="h-full flex flex-col items-center justify-center p-8 text-center">
-              <BarChart2 className="w-12 h-12 text-zinc-600 mb-4" />
-              <h2 className="text-2xl font-bold text-white mb-2">Studio analytics are coming soon</h2>
-              <p className="text-zinc-400 max-w-md">
-                Creator dashboards will open after verified uploads and real engagement tracking are connected.
+              <BarChart2 className="w-12 h-12 text-amber-400 mb-4" />
+              <h2 className="text-2xl font-bold text-white mb-2">Creator Royalty &amp; Views Portal</h2>
+              <p className="text-zinc-400 max-w-md text-sm leading-relaxed">
+                Track qualified views, M-Pesa royalty statements, and your tracked TikTok/WhatsApp promo links inside the Creator Portal using your <span className="font-mono text-zinc-200">TUBE-XXXX</span> code.
               </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate(ViewState.SETTINGS, 'creator')}
+                  className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-5 py-2.5 transition-colors cursor-pointer"
+                >
+                  Open Creator Portal
+                </button>
+                <button
+                  type="button"
+                  onClick={openCreatorsPage}
+                  className="rounded-xl border border-zinc-700 hover:border-red-500 text-zinc-200 font-semibold text-sm px-4 py-2.5 transition-colors cursor-pointer"
+                >
+                  How Creator Royalties Work
+                </button>
+              </div>
             </div>
           );
         }
@@ -2458,6 +2586,20 @@ const App: React.FC = () => {
           </SectionErrorBoundary>
         )}
 
+        {contactModal.open && (
+          <SectionErrorBoundary label="contact form" onReset={() => setContactModal({ open: false })}>
+            <Suspense fallback={<LoadingPanel label={t('common.loading')} />}>
+              <ContactModal
+                onClose={() => setContactModal({ open: false })}
+                initialTopic={contactModal.topic}
+                initialSubject={contactModal.subject}
+                initialMessage={contactModal.message}
+                source={contactModal.source}
+              />
+            </Suspense>
+          </SectionErrorBoundary>
+        )}
+
         {(paywallVideo || showBuyPassModal) && (
           <SectionErrorBoundary
             label="checkout"
@@ -2989,6 +3131,8 @@ const App: React.FC = () => {
             login={() => setShowLogin(true)}
             logout={handleLogout}
             onOpenBuyPass={() => setShowBuyPassModal(true)}
+            onOpenCreators={openCreatorsPage}
+            onOpenContact={() => openContactModal({ topic: 'general', source: 'nav_drawer' })}
           />
 
           {deviceSwitchedNotice && (
@@ -3088,7 +3232,11 @@ const App: React.FC = () => {
                     ViewState.WATCH_LATER,
                   ].includes(currentView as ViewState) ||
                   navItems.some((item) => item.id === currentView && item.isCustom)) && (
-                    <LandingFooter navigate={handleNavigate} />
+                    <LandingFooter
+                      navigate={handleNavigate}
+                      onOpenCreators={openCreatorsPage}
+                      onOpenContact={() => openContactModal({ topic: 'general', source: 'footer' })}
+                    />
                   )}
               </Suspense>
             </SectionErrorBoundary>
@@ -3165,6 +3313,13 @@ const App: React.FC = () => {
 
           {/* Smart PWA Install Banner */}
           <PWAInstallBanner />
+
+          {/* Ask Tube — 24/7 Multimodal Viewer & Creator Assistant (never has admin privileges) */}
+          {currentView !== ViewState.ADMIN && (
+            <Suspense fallback={null}>
+              <AskTubeWidget onNavigateAction={handleAskTubeAction} />
+            </Suspense>
+          )}
         </div>
       </div>
     </PlaybackProvider>

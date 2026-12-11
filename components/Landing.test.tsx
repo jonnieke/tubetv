@@ -43,9 +43,11 @@ describe('Landing presentation preserves the platform', () => {
   it('keeps category and legal navigation in the footer', () => {
     const html = renderToStaticMarkup(<LandingFooter navigate={() => {}} />);
     for (const label of ['Movies', 'Series', 'Micro Dramas', 'Shorts', 'Education', 'Live']) expect(html).toContain(label);
+    expect(html).toContain('href="/creators"');
+    expect(html).toContain('href="/contact"');
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/terms"');
-    expect(html).toContain('href="mailto:info@onfonmedia.com"');
+    expect(html).toContain('href="mailto:pkariuki@onfonmedia.com"');
     expect(html).toContain('href="tel:+254703012000"');
   });
   it('offers optional onboarding without requiring an account', () => {

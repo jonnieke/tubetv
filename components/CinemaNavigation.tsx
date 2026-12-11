@@ -28,6 +28,8 @@ interface Props {
   login: () => void;
   logout: () => void;
   onOpenBuyPass?: () => void;
+  onOpenCreators?: () => void;
+  onOpenContact?: () => void;
 }
 
 export default function CinemaNavigation(props: Props) {
@@ -376,6 +378,30 @@ export default function CinemaNavigation(props: Props) {
           <button type="button" onClick={() => navigate(ViewState.SETTINGS)}>
             {t('nav.settings')}
           </button>
+
+          {props.onOpenCreators && (
+            <button
+              type="button"
+              onClick={() => {
+                setMore(false);
+                props.onOpenCreators?.();
+              }}
+            >
+              {language === 'sw' ? 'Kwa Watayarishaji (Creators)' : 'For Creators & Portal'}
+            </button>
+          )}
+
+          {props.onOpenContact && (
+            <button
+              type="button"
+              onClick={() => {
+                setMore(false);
+                props.onOpenContact?.();
+              }}
+            >
+              {language === 'sw' ? 'Wasiliana Nasi (Support)' : 'Contact Support'}
+            </button>
+          )}
 
           <button
             type="button"

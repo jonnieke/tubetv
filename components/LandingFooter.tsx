@@ -16,8 +16,12 @@ const destinations = [
 
 export default function LandingFooter({
   navigate,
+  onOpenContact,
+  onOpenCreators,
 }: {
   navigate: (view: ViewStateOrString, category?: string) => void;
+  onOpenContact?: () => void;
+  onOpenCreators?: () => void;
 }) {
   const { language } = useLanguage();
   return (
@@ -48,11 +52,32 @@ export default function LandingFooter({
         </div>
         <div className="landing-footer-contact">
           <nav aria-label="Legal">
-            <a href="/creators">{language === 'sw' ? 'Kwa Watayarishaji' : 'For Creators'}</a>
+            <a
+              href="/creators"
+              onClick={(e) => {
+                if (onOpenCreators) {
+                  e.preventDefault();
+                  onOpenCreators();
+                }
+              }}
+            >
+              {language === 'sw' ? 'Kwa Watayarishaji' : 'For Creators'}
+            </a>
+            <a
+              href="/contact"
+              onClick={(e) => {
+                if (onOpenContact) {
+                  e.preventDefault();
+                  onOpenContact();
+                }
+              }}
+            >
+              {language === 'sw' ? 'Wasiliana Nasi' : 'Contact Us'}
+            </a>
             <a href="/privacy">{language === 'sw' ? 'Faragha' : 'Privacy'}</a>
             <a href="/terms">{language === 'sw' ? 'Masharti' : 'Terms'}</a>
           </nav>
-          <a href="mailto:info@onfonmedia.com">info@onfonmedia.com</a>
+          <a href="mailto:pkariuki@onfonmedia.com">pkariuki@onfonmedia.com</a>
           <a href="tel:+254703012000">(+254) 703 012 000</a>
         </div>
         <div className="landing-signature">

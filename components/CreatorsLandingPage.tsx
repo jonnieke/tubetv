@@ -7,6 +7,8 @@ import {
   Coins,
   Film,
   Globe,
+  KeyRound,
+  Mail,
   Play,
   Share2,
   ShieldCheck,
@@ -22,13 +24,25 @@ const FilmmakerSubmissionModal = lazy(() => import('./FilmmakerSubmissionModal')
 
 interface CreatorsLandingPageProps {
   onBackHome: () => void;
-  onOpenPortal: () => void;
+  onOpenPortal: (creatorCode?: string) => void;
+  onOpenContact?: () => void;
 }
 
-export default function CreatorsLandingPage({ onBackHome, onOpenPortal }: CreatorsLandingPageProps) {
+export default function CreatorsLandingPage({
+  onBackHome,
+  onOpenPortal,
+  onOpenContact,
+}: CreatorsLandingPageProps) {
   const { language } = useLanguage();
   const isSw = language === 'sw';
   const [showPitchModal, setShowPitchModal] = useState(false);
+  const [quickCode, setQuickCode] = useState('');
+
+  const handleQuickPortalUnlock = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = quickCode.trim().toUpperCase();
+    onOpenPortal(cleaned || undefined);
+  };
 
   useEffect(() => {
     setPageMetadata({
@@ -107,7 +121,7 @@ export default function CreatorsLandingPage({ onBackHome, onOpenPortal }: Creato
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={onOpenPortal}
+            onClick={() => onOpenPortal()}
             className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-zinc-700/80 px-3.5 py-1.5 text-xs font-bold hover:border-red-500 transition-colors cursor-pointer"
           >
             <TrendingUp size={13} className="text-red-500" />
@@ -156,13 +170,47 @@ export default function CreatorsLandingPage({ onBackHome, onOpenPortal }: Creato
             </button>
             <button
               type="button"
-              onClick={onOpenPortal}
+              onClick={() => onOpenPortal()}
               className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 px-5 py-3.5 text-sm font-bold text-white transition-colors cursor-pointer"
             >
               <Play size={15} />
               <span>{isSw ? 'Fungua Lango la Mapato' : 'Existing Partner? Open Royalty Portal'}</span>
             </button>
+            {onOpenContact && (
+              <button
+                type="button"
+                onClick={onOpenContact}
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/30 hover:border-red-500/60 px-4 py-3.5 text-sm font-semibold text-zinc-200 transition-colors cursor-pointer"
+              >
+                <Mail size={15} className="text-red-400" />
+                <span>{isSw ? 'Wasiliana na Timu' : 'Contact Creator Desk'}</span>
+              </button>
+            )}
           </div>
+
+          {/* Quick Creator Access Code bar for returning approved creatives */}
+          <form
+            onSubmit={handleQuickPortalUnlock}
+            className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 rounded-2xl border border-white/10 bg-black/40 p-3 max-w-xl"
+          >
+            <div className="flex items-center gap-2 text-xs text-zinc-300 px-1 shrink-0">
+              <KeyRound size={15} className="text-amber-400" />
+              <span className="font-semibold">{isSw ? 'Una msimbo wa ubunifu?' : 'Have a Creator Code?'}</span>
+            </div>
+            <input
+              type="text"
+              value={quickCode}
+              onChange={(e) => setQuickCode(e.target.value.toUpperCase())}
+              placeholder="e.g. TUBE-RM84"
+              className="flex-1 rounded-xl border border-zinc-700 bg-zinc-950/90 px-3 py-2 text-xs font-mono tracking-wider text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-black text-white transition-colors cursor-pointer shrink-0"
+            >
+              {isSw ? 'Fungua Dashibodi' : 'Unlock Portal'}
+            </button>
+          </form>
 
           <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 border-t border-white/10 pt-6 text-xs">
             <div>
@@ -283,17 +331,29 @@ export default function CreatorsLandingPage({ onBackHome, onOpenPortal }: Creato
           <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-800/70">
             <p className="text-xs opacity-75">
               {isSw
-                ? 'Maswali? Wasiliana nasi: info@onfonmedia.com · (+254) 703 012 000'
-                : 'Questions or bulk studio catalogues? Email info@onfonmedia.com or call (+254) 703 012 000.'}
+                ? 'Maswali? Wasiliana nasi: pkariuki@onfonmedia.com · (+254) 703 012 000'
+                : 'Questions or bulk studio catalogues? Email pkariuki@onfonmedia.com or message our Creator Desk.'}
             </p>
-            <button
-              type="button"
-              onClick={() => setShowPitchModal(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 px-5 py-2.5 text-xs font-black text-white transition-colors cursor-pointer"
-            >
-              <span>{isSw ? 'Anza Ombi Sasa' : 'Apply to Publish Now'}</span>
-              <ArrowRight size={14} />
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {onOpenContact && (
+                <button
+                  type="button"
+                  onClick={onOpenContact}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 hover:border-red-500 px-4 py-2.5 text-xs font-bold transition-colors cursor-pointer"
+                >
+                  <Mail size={13} />
+                  <span>{isSw ? 'Tuma Ujumbe' : 'Message Creator Desk'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowPitchModal(true)}
+                className="inline-flex items-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 px-5 py-2.5 text-xs font-black text-white transition-colors cursor-pointer"
+              >
+                <span>{isSw ? 'Anza Ombi Sasa' : 'Apply to Publish Now'}</span>
+                <ArrowRight size={14} />
+              </button>
+            </div>
           </div>
         </section>
       </main>
