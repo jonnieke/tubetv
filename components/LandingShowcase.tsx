@@ -171,7 +171,7 @@ export const CreatorOriginalsSpotlight: React.FC<CreatorSpotlightProps> = ({
   return (
     <section
       aria-label="Creator Originals Spotlight"
-      className="my-10 rounded-2xl border border-zinc-800/90 bg-gradient-to-br from-zinc-900 via-zinc-950 to-red-950/30 p-5 md:p-7 shadow-2xl"
+      className="media-stage-dark my-10 rounded-2xl border border-zinc-800/90 bg-gradient-to-br from-zinc-900 via-zinc-950 to-red-950/30 p-5 md:p-7 shadow-2xl"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-5 space-y-3">

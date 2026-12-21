@@ -340,7 +340,7 @@
 .viewer-interests button:first-of-type { border-color: #9f3444; color: #ff818c; }
 .viewer-interests button:hover { background: #273030; }
 .landing-footer { padding: 36px 3.3% 35px; background: radial-gradient(ellipse at 50% 0,#27303450,transparent 70%),#080c0d; border-top: 1px solid #ffffff14; }
-.landing-footer-categories { display: grid; grid-template-columns: repeat(6,1fr); gap: 20px; padding: 0 0 34px; }
+.landing-footer-categories { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 18px; padding: 0 0 34px; }
 .landing-footer-categories button { display: flex; align-items: center; gap: 13px; text-align: left; }
 .landing-footer-categories svg { flex: none; color: #eeeae1; }
 .landing-footer-categories strong { display: block; text-transform: uppercase; letter-spacing: 1px; font-size: 10px; font-weight: 400; }
@@ -616,12 +616,17 @@ html[data-theme="light"] .series-details-trigger {
   background: #ffffff !important;
 }
 
-/* Keep Hero banner & Cross-sell banner dark & cinematic even in Light Mode */
+/* Keep Hero banner & dark promotional stages dark & cinematic even in Light Mode */
 html[data-theme="light"] .landing-hero,
 html[data-theme="light"] .landing-hero h1,
 html[data-theme="light"] .landing-hero p,
-html[data-theme="light"] .landing-hero button {
-  color: #ffffff;
+html[data-theme="light"] .landing-hero button,
+html[data-theme="light"] .media-stage-dark,
+html[data-theme="light"] .media-stage-dark h2 {
+  color: #ffffff !important;
+}
+html[data-theme="light"] .media-stage-dark p {
+  color: #d4d4d8 !important;
 }
 html[data-theme="light"] .landing-hero-shade {
   background: linear-gradient(0deg, rgba(9, 9, 11, 0.92) 0%, rgba(9, 9, 11, 0.72) 32%, transparent 72%),

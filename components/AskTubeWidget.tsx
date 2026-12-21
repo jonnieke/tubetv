@@ -143,7 +143,10 @@ export default function AskTubeWidget({ onNavigateAction }: AskTubeWidgetProps) 
   }, [messages, open, sending]);
 
   useEffect(() => {
+    const onOpenAskTube = () => setOpen(true);
+    window.addEventListener('tubetv:open-ask-tube', onOpenAskTube);
     return () => {
+      window.removeEventListener('tubetv:open-ask-tube', onOpenAskTube);
       if (recordTimerRef.current) window.clearInterval(recordTimerRef.current);
       if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
         mediaRecorderRef.current.stop();
@@ -395,13 +398,13 @@ export default function AskTubeWidget({ onNavigateAction }: AskTubeWidgetProps) 
 
   return (
     <>
-      {/* Floating Ask Tube launcher pill */}
+      {/* Floating Ask Tube launcher pill (desktop only — mobile opens cleanly from Menu to prevent bottom-bar collisions) */}
       {!open && (
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open Ask Tube assistant"
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-6 right-4 md:right-6 z-[115] inline-flex items-center gap-2 rounded-full border border-red-500/40 bg-zinc-950/95 hover:bg-zinc-900 px-4 py-2.5 text-sm font-black text-white shadow-2xl shadow-black/60 backdrop-blur-md transition-transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+          className="hidden md:inline-flex fixed bottom-6 right-6 z-[115] items-center gap-2 rounded-full border border-red-500/40 bg-zinc-950/95 hover:bg-zinc-900 px-4 py-2.5 text-sm font-black text-white shadow-2xl shadow-black/60 backdrop-blur-md transition-transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
         >
           <span className="relative flex items-center justify-center">
             <TubeTVMark size={22} />

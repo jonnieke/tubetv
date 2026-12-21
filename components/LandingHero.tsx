@@ -368,14 +368,6 @@ export default function LandingHero({
           </span>
         </div>
 
-        <p className="cinema-eyebrow">
-          {isMicro
-            ? language === 'sw'
-              ? 'Mfululizo Asili wa Kenya · Drama Fupi'
-              : 'Kenyan Original · Micro Drama Series'
-            : (real ? 'TubeTV Originals' : language === 'sw' ? 'Orodha ya majaribio' : 'Demo catalogue') +
-              ` · ${video.genre || video.category}`}
-        </p>
         <h1>{video.seriesTitle || video.title}</h1>
         <p className="landing-hero-synopsis">
           {video.seriesSynopsis ||
@@ -430,12 +422,13 @@ export default function LandingHero({
             {saved ? <Check size={16} /> : <Plus size={16} />}
             {saved ? (language === 'sw' ? 'Imehifadhiwa' : 'In Watch List') : t('hero.watchLater')}
           </button>
-          {!hasActivePass && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-950/60 px-3 py-1.5 text-[11px] font-bold text-emerald-300">
-              {passCopy.heroBadge}
-            </span>
-          )}
         </div>
+
+        {!hasActivePass && (
+          <p className="mt-2.5 text-[11px] font-semibold text-emerald-300/90">
+            {passCopy.heroBadge}
+          </p>
+        )}
 
         {count > 1 && (
           <nav className="landing-hero-dots" aria-label="Featured titles">

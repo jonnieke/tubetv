@@ -96,7 +96,7 @@ const SeriesCard: React.FC<{
             <span className="rounded bg-black/60 backdrop-blur-sm px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-200">
               {hasSeparateNewBatch ? `Ep ${entryEpisode.episode || 1}` : `${episodes.length} Eps`}
             </span>
-            <span className="inline-flex items-center gap-1 rounded bg-black/60 backdrop-blur-sm px-1.5 py-0.5 text-[11px] font-bold">
+            <span className="hidden sm:inline-flex items-center gap-1 rounded bg-black/60 backdrop-blur-sm px-1.5 py-0.5 text-[11px] font-bold">
               <Play size={10} fill="currentColor" />
               {totalViews > 0 ? formatCompactViews(totalViews) : `${episodes.length} Ep`}
             </span>
@@ -109,8 +109,8 @@ const SeriesCard: React.FC<{
           </h3>
           <p className="mt-0.5 text-[11px] text-zinc-400 line-clamp-1">{metaLine}</p>
 
-          {/* Expanded hover details on desktop, compact action bar on mobile */}
-          <div className="mt-2 space-y-2.5 md:max-h-0 md:opacity-0 md:overflow-hidden md:group-hover/card:max-h-40 md:group-hover/card:opacity-100 transition-all duration-300">
+          {/* Expanded hover details on desktop only — keep mobile vertical posters ultra-clean */}
+          <div className="hidden md:block mt-2 space-y-2.5 md:max-h-0 md:opacity-0 md:overflow-hidden md:group-hover/card:max-h-40 md:group-hover/card:opacity-100 transition-all duration-300">
             {synopsis && <p className="text-xs leading-relaxed text-zinc-300 line-clamp-2">{synopsis}</p>}
             <div className="flex items-center gap-2 pt-0.5">
               <button

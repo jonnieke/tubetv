@@ -152,8 +152,10 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const [isAutoCheckingPhone, setIsAutoCheckingPhone] = useState(false);
   const [mode, setMode] = useState<'buy' | 'restore'>('buy');
   const [regionCode, setRegionCode] = useState<RegionCode>(() => detectDefaultRegion());
-  const [paymentMethod, setPaymentMethod] = useState<'paystack' | 'mpesa'>('mpesa');
-  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlanCode>(() => initialPlan || 'daily');
+  const [paymentMethod, setPaymentMethod] = useState<'paystack' | 'mpesa'>(() =>
+    REGIONAL_PRICING[detectDefaultRegion()]?.supportsMpesaStk ? 'mpesa' : 'paystack'
+  );
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlanCode>(() => initialPlan || 'weekly');
   const [phone, setPhone] = useState(() => {
     try {
       return localStorage.getItem('tubetv_user_phone') || localStorage.getItem('tubetv_saved_phone') || '';

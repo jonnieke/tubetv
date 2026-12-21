@@ -226,10 +226,6 @@ export default function CinemaNavigation(props: Props) {
               <span className="tracking-wide text-[10px] sm:text-[11px] font-extrabold">
                 {passCopy.navPill}
               </span>
-              <span className="relative hidden sm:flex h-2 w-2 ml-0.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-              </span>
             </button>
           )}
 
@@ -266,8 +262,8 @@ export default function CinemaNavigation(props: Props) {
           <button
             type="button"
             className="cinema-account shrink-0"
-            aria-label={props.authenticated ? 'Account and navigation' : 'Admin sign in'}
-            title={props.authenticated ? 'Account and navigation' : 'Admin sign in'}
+            aria-label={props.authenticated ? 'Account and navigation' : 'Menu and Pass'}
+            title={props.authenticated ? 'Account and navigation' : 'Menu and Pass'}
             onClick={() => setMore(!more)}
           >
             <UserRound size={19} />
@@ -390,6 +386,16 @@ export default function CinemaNavigation(props: Props) {
 
           <button type="button" onClick={() => navigate(ViewState.SETTINGS)}>
             {t('nav.settings')}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMore(false);
+              window.dispatchEvent(new Event('tubetv:open-ask-tube'));
+            }}
+          >
+            {language === 'sw' ? 'Uliza Tube (Msaidizi wa AI)' : 'Ask Tube (AI Guide)'}
           </button>
 
           {props.onOpenCreators && (

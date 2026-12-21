@@ -65,7 +65,7 @@ const LandingCrossCta: React.FC<LandingCrossCtaProps> = ({
       <button
         type="button"
         onClick={onSwitch}
-        className={`group relative w-full overflow-hidden rounded-2xl border text-left transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 ${
+        className={`media-stage-dark group relative w-full overflow-hidden rounded-2xl border text-left transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 ${
           isToCinema
             ? 'border-amber-500/35 bg-gradient-to-r from-[#1a1207] via-[#170c0e] to-[#0d0d12] hover:border-amber-400/70 shadow-xl shadow-black/40'
             : 'border-rose-500/35 bg-gradient-to-r from-[#1c0910] via-[#150a14] to-[#0d0d12] hover:border-rose-400/70 shadow-xl shadow-black/40'

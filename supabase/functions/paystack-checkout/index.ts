@@ -4,9 +4,9 @@ import { corsHeaders, isOriginAllowed, jsonReply } from "../_shared/cors.ts";
 import { issuePassToken, sha256Hex, verifyPassToken } from "../_shared/passToken.ts";
 
 const PLANS = {
-  daily: { amount: 10, label: "TubeTV 24-Hour Pass", hours: 24 },
-  weekly: { amount: 50, label: "TubeTV Weekly Pass", hours: 168 },
-  monthly: { amount: 149, label: "TubeTV Monthly Pass", hours: 720 },
+  daily: { amount: 10, usdCents: 299, diasporaKes: 390, label: "TubeTV 24-Hour Pass", hours: 24 },
+  weekly: { amount: 50, usdCents: 599, diasporaKes: 780, label: "TubeTV Weekly Pass", hours: 168 },
+  monthly: { amount: 149, usdCents: 999, diasporaKes: 1290, label: "TubeTV Monthly Pass", hours: 720 },
 } as const;
 
 const METHODS = "POST, OPTIONS";
@@ -158,7 +158,7 @@ serve(async (req) => {
     const requestedRank = TIER_RANKS[planCode] || 1;
 
     // Check if subscriber already has an active subscription for this phone or email
-    const sub9 = parsedPhone?.sub9;
+    const sub9 = parsedPhone ? parsedPhone.digits.slice(-9) : undefined;
     let activeSubQuery = service
       .from("subscriptions")
       .select("id, tier, end_date")
@@ -334,37 +334,56 @@ serve(async (req) => {
     const callbackSeparator = safeReturnPath.includes("?") ? "&" : "?";
     const callbackUrl = `${siteUrl}${safeReturnPath}${callbackSeparator}paystack_ref=${encodeURIComponent(reference)}`;
 
-    // 2. Call Paystack Initialize API
-    const paystackRes = await fetch("https://api.paystack.co/transaction/initialize", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${paystackSecretKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email,
-        amount: plan.amount * 100, // Paystack KES subunit is cents (10 KES = 1000)
-        currency: "KES",
-        reference,
-        callback_url: callbackUrl,
-        metadata: {
-          plan_code: planCode,
-          transaction_id: tx.id,
-          phone: parsedPhone?.e164 || null,
-          custom_fields: [
-            {
-              display_name: "Subscription Plan",
-              variable_name: "plan",
-              value: plan.label,
-            },
-          ],
-        },
-        channels,
-      }),
-      signal: AbortSignal.timeout(15_000),
-    });
+    const regionCode = String(requestBody.regionCode || "KE").trim().toUpperCase();
+    const isDiaspora = regionCode !== "KE";
 
-    const paystackData = await paystackRes.json().catch(() => ({}));
+    // 2. Call Paystack Initialize API (use USD for Diaspora if merchant supports USD, else accurate Diaspora KES equivalent)
+    const initPaystack = async (currency: "KES" | "USD", subunitAmount: number) => {
+      const res = await fetch("https://api.paystack.co/transaction/initialize", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${paystackSecretKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          amount: subunitAmount,
+          currency,
+          reference,
+          callback_url: callbackUrl,
+          metadata: {
+            plan_code: planCode,
+            region_code: regionCode,
+            transaction_id: tx.id,
+            phone: parsedPhone?.e164 || null,
+            custom_fields: [
+              {
+                display_name: "Subscription Plan",
+                variable_name: "plan",
+                value: plan.label,
+              },
+            ],
+          },
+          channels,
+        }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      const data = await res.json().catch(() => ({}));
+      return { res, data };
+    };
+
+    let { res: paystackRes, data: paystackData } = isDiaspora
+      ? await initPaystack("USD", plan.usdCents)
+      : await initPaystack("KES", plan.amount * 100);
+
+    // If Paystack merchant settles international cards in KES rather than USD, retry with accurate Diaspora KES amount
+    if (
+      isDiaspora &&
+      (!paystackRes.ok || !paystackData.status || !paystackData.data?.access_code) &&
+      /currency/i.test(String(paystackData.message || ""))
+    ) {
+      ({ res: paystackRes, data: paystackData } = await initPaystack("KES", plan.diasporaKes * 100));
+    }
     if (!paystackRes.ok || !paystackData.status || !paystackData.data?.access_code) {
       console.error("paystack_init_error", paystackData);
       await service

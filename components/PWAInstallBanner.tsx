@@ -87,7 +87,14 @@ export default function PWAInstallBanner() {
       const promptEvent = e as BeforeInstallPromptEvent;
       globalDeferredPrompt = promptEvent;
       setDeferredPrompt(promptEvent);
-      setDismissed(false);
+      try {
+        const dismissedUntil = Number(localStorage.getItem('tubetv_pwa_dismissed_until') || 0);
+        if (Date.now() >= dismissedUntil) {
+          setDismissed(false);
+        }
+      } catch {
+        // Keep current dismissed state
+      }
     };
 
     const handleAppInstalled = () => {

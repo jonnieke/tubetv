@@ -3310,12 +3310,14 @@ const App: React.FC = () => {
           {/* Smart PWA Install Banner */}
           <PWAInstallBanner />
 
-          {/* Ask Tube — 24/7 Multimodal Viewer & Creator Assistant (never has admin privileges) */}
-          {currentView !== ViewState.ADMIN && (
-            <Suspense fallback={null}>
-              <AskTubeWidget onNavigateAction={handleAskTubeAction} />
-            </Suspense>
-          )}
+          {/* Ask Tube — 24/7 Multimodal Viewer & Creator Assistant (hidden on Admin, For You & Shorts to keep full-screen action rails unobstructed) */}
+          {currentView !== ViewState.ADMIN &&
+            currentView !== ViewState.FOR_YOU &&
+            currentView !== ViewState.SHORTS && (
+              <Suspense fallback={null}>
+                <AskTubeWidget onNavigateAction={handleAskTubeAction} />
+              </Suspense>
+            )}
         </div>
       </div>
     </PlaybackProvider>
