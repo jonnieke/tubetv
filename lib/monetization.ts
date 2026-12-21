@@ -1,7 +1,7 @@
 import type { Video } from '../types';
 import { MAX_FREE_SHORT_DURATION_SECONDS } from './shortsLimit';
 
-export const LONG_FORMAT_PREVIEW_SECONDS = 30;
+export const LONG_FORMAT_PREVIEW_SECONDS = 120;
 /** Default free opening episodes while a series is building its catalogue (< 30 episodes). */
 export const DEFAULT_FREE_EPISODES = 2;
 /** Once a series reaches 30+ published episodes, automatically expand the free hook to 5 episodes. */

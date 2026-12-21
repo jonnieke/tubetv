@@ -1947,7 +1947,7 @@ const App: React.FC = () => {
             )}
 
             {!searchQuery && currentView !== ViewState.KIDS && (currentSubCategories.length > 1 || currentView === ViewState.HOME) && (
-              <div className="tubetv-sticky-subbar flex items-center gap-2.5 overflow-x-auto pb-3 mb-5 no-scrollbar md:sticky md:top-0 z-10 bg-zinc-950/95 backdrop-blur py-2 -mx-4 px-4 md:-mx-8 md:px-8">
+              <div className="tubetv-sticky-subbar flex items-center gap-2 overflow-x-auto pb-2 mb-5 no-scrollbar py-1.5 -mx-4 px-4 md:-mx-8 md:px-8">
                 {currentView === ViewState.HOME && (
                   <div
                     role="tablist"
@@ -1960,11 +1960,11 @@ const App: React.FC = () => {
                       aria-selected={landingMode === 'micro-dramas'}
                       onClick={() => switchLandingMode('micro-dramas')}
                       className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${landingMode === 'micro-dramas'
-                          ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow'
+                          ? 'bg-red-600 text-white shadow'
                           : 'text-zinc-400 hover:text-white'
                         }`}
                     >
-                      📱 {language === 'sw' ? 'Micro Dramas' : 'Micro Dramas'}
+                      Micro Dramas
                     </button>
                     <button
                       type="button"
@@ -1972,59 +1972,27 @@ const App: React.FC = () => {
                       aria-selected={landingMode === 'cinema'}
                       onClick={() => switchLandingMode('cinema')}
                       className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${landingMode === 'cinema'
-                          ? 'bg-gradient-to-r from-amber-500 to-red-600 text-white shadow'
+                          ? 'bg-red-600 text-white shadow'
                           : 'text-zinc-400 hover:text-white'
                         }`}
                     >
-                      🎬 {language === 'sw' ? 'Filamu & Tamthilia' : 'Movies & Series'}
+                      {language === 'sw' ? 'Filamu & Tamthilia' : 'Movies & Series'}
                     </button>
                   </div>
                 )}
-                {currentSubCategories.map((cat) => {
-                  const pillEmoji =
-                    cat === 'Trending'
-                      ? '🔥 '
-                      : cat === 'Movies'
-                        ? '🎬 '
-                        : cat === 'Series'
-                          ? '📺 '
-                          : cat === 'Micro Dramas'
-                            ? '📱 '
-                            : cat === 'Diaspora'
-                              ? '🌍 '
-                              : cat === 'Farmers'
-                                ? '🌾 '
-                                : cat === 'Kids'
-                                  ? '🧒 '
-                                  : cat === 'Education'
-                                    ? '🎓 '
-                                    : cat === 'Faith'
-                                      ? '✨ '
-                                      : '';
-                  return (
-                    <button
-                      type="button"
-                      key={cat}
-                      onClick={() => setActiveSubCategory(cat)}
-                      className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors border ${activeSubCategory === cat
-                          ? 'bg-white text-black border-white shadow-sm'
-                          : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-600 hover:text-white'
-                        }`}
-                    >
-                      {pillEmoji}
-                      {cat}
-                    </button>
-                  );
-                })}
-                {currentView === ViewState.HOME && (
+                {currentSubCategories.map((cat) => (
                   <button
                     type="button"
-                    onClick={() => handleNavigate(ViewState.KIDS)}
-                    className="px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors border bg-sky-500/15 text-sky-300 border-sky-400/40 hover:bg-sky-400 hover:text-zinc-950"
+                    key={cat}
+                    onClick={() => setActiveSubCategory(cat)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors border cursor-pointer ${activeSubCategory === cat
+                        ? 'bg-white text-black border-white shadow-sm'
+                        : 'bg-zinc-900/80 text-zinc-300 border-zinc-800 hover:border-zinc-600 hover:text-white'
+                      }`}
                   >
-                    🧒 {t('nav.kids')}
+                    {cat}
                   </button>
-                )}
+                ))}
               </div>
             )}
 
