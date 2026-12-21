@@ -156,7 +156,7 @@ export default function PWAInstallBanner() {
   return (
     <aside
       aria-label="Install TubeTV Application"
-      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 md:left-auto md:right-6 md:bottom-6 md:max-w-md z-50 animate-in slide-in-from-bottom-5 duration-300"
+      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 md:left-6 md:right-auto md:bottom-6 md:max-w-sm z-50 animate-in slide-in-from-bottom-5 duration-300"
     >
       <div className="relative overflow-hidden rounded-2xl border border-red-500/40 bg-zinc-950/95 p-4 shadow-2xl shadow-black/90 backdrop-blur-xl">
         {/* Glow ambient accent */}
