@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'http';
 
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const MODEL = 'gemini-2.5-flash';
+const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+const MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ALLOWED_AUDIO_MIMES = new Set([
@@ -284,36 +284,54 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   contents.push({ role: 'user', parts: currentParts });
 
   try {
-    const upstream = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': GEMINI_API_KEY,
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-          contents,
-          generationConfig: {
-            responseMimeType: 'application/json',
-            maxOutputTokens: 700,
-            temperature: 0.35,
-          },
-        }),
-        signal: AbortSignal.timeout(30_000),
-      },
-    );
+    let rawText = '';
+    for (const model of MODELS) {
+      const genConfig: Record<string, unknown> = {
+        responseMimeType: 'application/json',
+        maxOutputTokens: 1024,
+        temperature: 0.35,
+      };
+      if (model.startsWith('gemini-2.5')) {
+        genConfig.thinkingConfig = { thinkingBudget: 0 };
+      }
 
-    if (!upstream.ok) {
+      const upstream = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': GEMINI_API_KEY,
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+            contents,
+            generationConfig: genConfig,
+          }),
+          signal: AbortSignal.timeout(20_000),
+        },
+      );
+
+      if (!upstream.ok) {
+        const errText = await upstream.text().catch(() => '');
+        console.error('ask_tube_gemini_error', model, upstream.status, errText.slice(0, 200));
+        if (upstream.status === 503 || upstream.status === 429 || upstream.status === 404) {
+          continue;
+        }
+        break;
+      }
+
+      const data = await upstream.json();
+      rawText =
+        data?.candidates?.[0]?.content?.parts?.find((p: { text?: string }) => typeof p.text === 'string')?.text || '';
+      if (rawText) break;
+    }
+
+    if (!rawText) {
       const guided = buildGuidedReply(message, Boolean(safeImage), Boolean(safeAudio));
       sendJson(res, 200, { ok: true, ...guided, fallback: true });
       return;
     }
-
-    const data = await upstream.json();
-    const rawText =
-      data?.candidates?.[0]?.content?.parts?.find((p: { text?: string }) => typeof p.text === 'string')?.text || '';
 
     try {
       const parsed = JSON.parse(rawText) as { reply?: string; actions?: unknown };
