@@ -334,7 +334,6 @@ serve(async (req) => {
     const callbackSeparator = safeReturnPath.includes("?") ? "&" : "?";
     const callbackUrl = `${siteUrl}${safeReturnPath}${callbackSeparator}paystack_ref=${encodeURIComponent(reference)}`;
 
-    const regionCode = String(requestBody.regionCode || "KE").trim().toUpperCase();
     const isGift = Boolean(requestBody.giftMode);
     const isDiaspora = regionCode !== "KE";
 
