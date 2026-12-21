@@ -596,6 +596,8 @@ export async function startPaystackPayment(
     currency?: string;
     channel?: 'card' | 'apple_pay' | 'mobile_money';
     returnPath?: string;
+    giftMode?: boolean;
+    recipientPhone?: string;
   } = {},
 ): Promise<PaystackInitiateResponse> {
   if (!isSupabaseConfigured) {
@@ -619,6 +621,7 @@ export async function startPaystackPayment(
       regionCode: options.regionCode || detectDefaultRegion(),
       currency: options.currency || 'KES',
       ...(options.channel ? { channel: options.channel } : {}),
+      ...(options.giftMode ? { giftMode: true, recipientPhone: options.recipientPhone } : {}),
       returnPath,
     },
     headers: { 'Idempotency-Key': idempotencyKey },

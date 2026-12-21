@@ -171,6 +171,9 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
     }
   });
   const [receipt, setReceipt] = useState('');
+  const [giftMode, setGiftMode] = useState(false);
+  const [giftPhone, setGiftPhone] = useState('');
+  const [giftDeliveredPhone, setGiftDeliveredPhone] = useState('');
   const [autoRenewWithMpesa, setAutoRenewWithMpesa] = useState(false);
   const [status, setStatus] = useState<'idle' | 'sending' | 'prompt_sent' | 'restoring' | 'completed' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -714,6 +717,10 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
       plan: selectedPlan,
       channel: 'paystack',
     });
+    if (giftMode && giftPhone.trim()) {
+      setGiftDeliveredPhone(giftPhone.trim());
+      return;
+    }
     completeTimerRef.current = setTimeout(() => {
       onSuccess();
     }, 550);
@@ -829,6 +836,19 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
       channel: preferApplePay ? 'apple_pay' : 'paystack',
     });
 
+    if (giftMode) {
+      const cleanedGift = giftPhone.replace(/[\s()-]/g, '').replace(/^\+/, '');
+      if (!/^(?:254|0)?[17]\d{8}$/.test(cleanedGift)) {
+        setStatus('error');
+        setErrorMessage(
+          language === 'sw'
+            ? 'Weka nambari ya simu ya Kenya ya mpokeaji zawadi (mfano 0712 345 678).'
+            : "Enter your family member's Kenyan phone number (e.g. 0712 345 678) to gift this pass.",
+        );
+        return;
+      }
+    }
+
     try {
       const cleanPhone = phone.trim() ? validateGlobalPhone(phone) : null;
       if (cleanPhone) {
@@ -844,11 +864,13 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
       } catch {}
       const result = await startPaystackPayment(selectedPlan, {
         email: cleanEmail,
-        phone: cleanPhone || undefined,
+        phone: giftMode ? giftPhone.trim() : cleanPhone || undefined,
         regionCode,
         currency: activeRegion.currency,
         channel: preferApplePay ? 'apple_pay' : undefined,
         returnPath: typeof window !== 'undefined' ? window.location.pathname : undefined,
+        giftMode,
+        recipientPhone: giftMode ? giftPhone.trim() : undefined,
       });
 
       if (!result?.reference || !result?.checkoutToken) {
@@ -1224,23 +1246,55 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
         {status === 'completed' && (
           <div className="p-5 text-center space-y-4">
-            <p className="text-xs text-zinc-300 leading-relaxed">
-              {language === 'sw'
-                ? `Kipindi ${episodeNumber} cha "${showTitle}" kimefunguliwa! Gusa kitufe hapa chini kuendelea kutazama.`
-                : `Episode ${episodeNumber} of "${showTitle}" is unlocked and ready! Tap below to continue watching.`}
-            </p>
-            <button
-              type="button"
-              onClick={onSuccess}
-              className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/50 transition-all cursor-pointer"
-            >
-              <PlayCircle size={17} />
-              <span>
-                {language === 'sw'
-                  ? `Endelea Kutazama Kipindi ${episodeNumber}`
-                  : `Continue Watching Episode ${episodeNumber}`}
-              </span>
-            </button>
+            {giftDeliveredPhone ? (
+              <>
+                <p className="text-sm font-black text-emerald-300">
+                  Gift Pass Delivered to {giftDeliveredPhone}!
+                </p>
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  Let your family member know so they can open <strong>tube.co.ke</strong> → <strong>Pass</strong> → <strong>Restore Pass</strong> and enter their number to start watching right away.
+                </p>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `Surprise! I just gifted you a TubeTV Pass on your number (${giftDeliveredPhone})! Open https://www.tube.co.ke -> tap Pass -> Restore Pass and enter your number to watch Kenyan Movies & Micro Dramas!`,
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-5 py-3 text-sm font-black text-white shadow-lg shadow-emerald-950/50 transition-colors"
+                  >
+                    Notify on WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="w-full sm:w-auto rounded-xl border border-zinc-700 hover:border-zinc-500 px-5 py-3 text-sm font-semibold text-zinc-200 hover:text-white cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  {language === 'sw'
+                    ? `Kipindi ${episodeNumber} cha "${showTitle}" kimefunguliwa! Gusa kitufe hapa chini kuendelea kutazama.`
+                    : `Episode ${episodeNumber} of "${showTitle}" is unlocked and ready! Tap below to continue watching.`}
+                </p>
+                <button
+                  type="button"
+                  onClick={onSuccess}
+                  className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/50 transition-all cursor-pointer"
+                >
+                  <PlayCircle size={17} />
+                  <span>
+                    {language === 'sw'
+                      ? `Endelea Kutazama Kipindi ${episodeNumber}`
+                      : `Continue Watching Episode ${episodeNumber}`}
+                  </span>
+                </button>
+              </>
+            )}
           </div>
         )}
 
@@ -1590,7 +1644,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
                     </div>
                   {regionCode !== 'KE' && (
                     <p className="mt-1 text-[10px] text-zinc-400">
-                      {activeRegion.flag} {activeRegion.paymentMethodsLabel} · Settled at KSh {activePlan.amountKes} equivalent via Paystack.
+                      {activeRegion.flag} {activeRegion.paymentMethodsLabel} · Secure international checkout via Paystack. No auto-renew traps.
                     </p>
                   )}
                 </div>
@@ -1698,6 +1752,70 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
                       <p className="mt-1 text-[10px] text-zinc-400 leading-tight">
                         {t('paywall.emailCardHint')}
                       </p>
+                    </div>
+
+                    {/* Diaspora "Gift a Pass Home" toggle */}
+                    <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-2.5 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-amber-200">
+                          {language === 'sw' ? 'Tuma Zawadi ya Pasi Kenya?' : 'Gift a Pass to Family in Kenya?'}
+                        </span>
+                        <div className="inline-flex rounded-lg bg-zinc-900 border border-zinc-700 p-0.5 text-[10px] font-bold">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => {
+                              setGiftMode(false);
+                              setErrorMessage('');
+                            }}
+                            className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
+                              !giftMode ? 'bg-zinc-700 text-white' : 'text-zinc-400 hover:text-white'
+                            }`}
+                          >
+                            {language === 'sw' ? 'Kwangu' : 'For Me'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => {
+                              setGiftMode(true);
+                              if (selectedPlan === 'daily') setSelectedPlan('monthly');
+                              setErrorMessage('');
+                            }}
+                            className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
+                              giftMode ? 'bg-amber-500 text-zinc-950 font-black' : 'text-amber-300 hover:text-white'
+                            }`}
+                          >
+                            {language === 'sw' ? 'Zawadi ($1.99/mwezi)' : 'Gift Home ($1.99/mo)'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {giftMode && (
+                        <div className="space-y-1.5 pt-0.5">
+                          <label htmlFor="gift-ke-phone" className="block text-[11px] font-semibold text-zinc-200">
+                            {language === 'sw' ? 'Nambari ya Kenya ya Mpokeaji (07XX / 01XX)' : "Recipient's Kenyan Phone Number (07XX / 01XX)"}
+                          </label>
+                          <input
+                            id="gift-ke-phone"
+                            type="tel"
+                            inputMode="tel"
+                            placeholder="0712 345 678"
+                            value={giftPhone}
+                            onChange={(e) => {
+                              setGiftPhone(e.target.value);
+                              if (errorMessage) setErrorMessage('');
+                            }}
+                            disabled={isBusy}
+                            className="w-full bg-zinc-950 border border-amber-500/40 rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                          />
+                          <p className="text-[10px] text-amber-200/80 leading-snug">
+                            {selectedPlan === 'monthly'
+                              ? '30-Day Gift Pass ($1.99) — activates instantly on their Kenyan phone number!'
+                              : '7-Day Gift Pass ($0.99) — activates instantly on their Kenyan phone number!'}
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     <div className="rounded-xl border border-blue-500/25 bg-blue-950/20 p-2 space-y-1">

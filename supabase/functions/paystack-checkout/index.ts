@@ -4,9 +4,9 @@ import { corsHeaders, isOriginAllowed, jsonReply } from "../_shared/cors.ts";
 import { issuePassToken, sha256Hex, verifyPassToken } from "../_shared/passToken.ts";
 
 const PLANS = {
-  daily: { amount: 10, usdCents: 299, diasporaKes: 390, label: "TubeTV 24-Hour Pass", hours: 24 },
-  weekly: { amount: 50, usdCents: 599, diasporaKes: 780, label: "TubeTV Weekly Pass", hours: 168 },
-  monthly: { amount: 149, usdCents: 999, diasporaKes: 1290, label: "TubeTV Monthly Pass", hours: 720 },
+  daily: { amount: 10, usdCents: 299, diasporaKes: 390, giftUsdCents: 99, giftKes: 130, label: "TubeTV 24-Hour Pass", hours: 24 },
+  weekly: { amount: 50, usdCents: 599, diasporaKes: 780, giftUsdCents: 99, giftKes: 130, label: "TubeTV Weekly Pass", hours: 168 },
+  monthly: { amount: 149, usdCents: 999, diasporaKes: 1290, giftUsdCents: 199, giftKes: 260, label: "TubeTV Monthly Pass", hours: 720 },
 } as const;
 
 const METHODS = "POST, OPTIONS";
@@ -335,9 +335,27 @@ serve(async (req) => {
     const callbackUrl = `${siteUrl}${safeReturnPath}${callbackSeparator}paystack_ref=${encodeURIComponent(reference)}`;
 
     const regionCode = String(requestBody.regionCode || "KE").trim().toUpperCase();
+    const isGift = Boolean(requestBody.giftMode);
     const isDiaspora = regionCode !== "KE";
 
-    // 2. Call Paystack Initialize API (use USD for Diaspora if merchant supports USD, else accurate Diaspora KES equivalent)
+    if (isGift) {
+      const recipientKe = normalizeKenyanPhone(requestBody.recipientPhone || requestBody.phone);
+      if (!recipientKe) {
+        return jsonReply(
+          req,
+          { error: "Enter your family member's Kenyan phone number (e.g. 0712 345 678) to gift a pass." },
+          400,
+          METHODS,
+        );
+      }
+      // Route the unlocked pass directly to the recipient's Kenyan phone number
+      await service
+        .from("payment_transactions")
+        .update({ phone: recipientKe.e164 })
+        .eq("id", tx.id);
+    }
+
+    // 2. Call Paystack Initialize API (use USD for Diaspora/Gift if merchant supports USD, else accurate KES equivalent)
     const initPaystack = async (currency: "KES" | "USD", subunitAmount: number) => {
       const res = await fetch("https://api.paystack.co/transaction/initialize", {
         method: "POST",
@@ -354,13 +372,17 @@ serve(async (req) => {
           metadata: {
             plan_code: planCode,
             region_code: regionCode,
+            is_gift: isGift,
+            recipient_phone: isGift ? normalizeKenyanPhone(requestBody.recipientPhone || requestBody.phone)?.e164 || null : null,
             transaction_id: tx.id,
-            phone: parsedPhone?.e164 || null,
+            phone: isGift
+              ? normalizeKenyanPhone(requestBody.recipientPhone || requestBody.phone)?.e164 || null
+              : parsedPhone?.e164 || null,
             custom_fields: [
               {
                 display_name: "Subscription Plan",
                 variable_name: "plan",
-                value: plan.label,
+                value: isGift ? `${plan.label} (Gift for Kenya)` : plan.label,
               },
             ],
           },
@@ -372,17 +394,20 @@ serve(async (req) => {
       return { res, data };
     };
 
-    let { res: paystackRes, data: paystackData } = isDiaspora
-      ? await initPaystack("USD", plan.usdCents)
+    const targetUsdCents = isGift ? plan.giftUsdCents : plan.usdCents;
+    const targetFallbackKes = isGift ? plan.giftKes : plan.diasporaKes;
+
+    let { res: paystackRes, data: paystackData } = (isDiaspora || isGift)
+      ? await initPaystack("USD", targetUsdCents)
       : await initPaystack("KES", plan.amount * 100);
 
-    // If Paystack merchant settles international cards in KES rather than USD, retry with accurate Diaspora KES amount
+    // If Paystack merchant settles international cards in KES rather than USD, retry with accurate KES amount
     if (
-      isDiaspora &&
+      (isDiaspora || isGift) &&
       (!paystackRes.ok || !paystackData.status || !paystackData.data?.access_code) &&
       /currency/i.test(String(paystackData.message || ""))
     ) {
-      ({ res: paystackRes, data: paystackData } = await initPaystack("KES", plan.diasporaKes * 100));
+      ({ res: paystackRes, data: paystackData } = await initPaystack("KES", targetFallbackKes * 100));
     }
     if (!paystackRes.ok || !paystackData.status || !paystackData.data?.access_code) {
       console.error("paystack_init_error", paystackData);
