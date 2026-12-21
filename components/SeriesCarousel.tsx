@@ -104,10 +104,17 @@ const SeriesCard: React.FC<{
         </button>
 
         <div className="pt-2.5 px-1 pb-1">
-          <h3 className="text-sm sm:text-[15px] font-bold text-white line-clamp-1 group-hover/card:text-red-400 transition-colors">
-            {first.seriesTitle || first.title}
-          </h3>
-          <p className="mt-0.5 text-[11px] text-zinc-400 line-clamp-1">{metaLine}</p>
+          <button
+            type="button"
+            onClick={onDetails}
+            className="block w-full text-left cursor-pointer"
+            aria-label={`View all episodes of ${first.seriesTitle || first.title}`}
+          >
+            <h3 className="text-sm sm:text-[15px] font-bold text-white line-clamp-1 group-hover/card:text-red-400 transition-colors">
+              {first.seriesTitle || first.title}
+            </h3>
+            <p className="mt-0.5 text-[11px] text-zinc-400 line-clamp-1">{metaLine}</p>
+          </button>
 
           {/* Expanded hover details on desktop only — keep mobile vertical posters ultra-clean */}
           <div className="hidden md:block mt-2 space-y-2.5 md:max-h-0 md:opacity-0 md:overflow-hidden md:group-hover/card:max-h-40 md:group-hover/card:opacity-100 transition-all duration-300">

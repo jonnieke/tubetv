@@ -1544,6 +1544,68 @@ const App: React.FC = () => {
 
   const hasMicroDramas = ratingFilteredVideos.some(isMicroDrama);
 
+  const countUniqueTitles = (items: Video[]): number => {
+    const seenSeries = new Set<string>();
+    let total = 0;
+    for (const v of items) {
+      const key = seriesKey(v);
+      if (key) {
+        if (!seenSeries.has(key)) {
+          seenSeries.add(key);
+          total += 1;
+        }
+      } else {
+        total += 1;
+      }
+    }
+    return total;
+  };
+
+  const renderGroupedBrowseView = (items: Video[], sectionHeading?: string) => {
+    const seriesItems = items.filter((v) => Boolean(seriesKey(v)));
+    const standaloneItems = items.filter((v) => !seriesKey(v));
+
+    return (
+      <div className="space-y-6 animate-in fade-in duration-500">
+        {seriesItems.length > 0 && (
+          <SeriesCarousel
+            title={
+              sectionHeading ||
+              (language === 'sw' ? 'Misimu & Tamthilia' : 'Series & Seasons')
+            }
+            videos={seriesItems}
+            maxSeries={60}
+            watchLaterIds={watchLater}
+            onToggleWatchLater={toggleWatchLater}
+            isAuthenticated={isAuthenticated}
+            onPlay={openVideo}
+          />
+        )}
+        {standaloneItems.length > 0 && (
+          <div className="space-y-3">
+            {seriesItems.length > 0 && (
+              <h2 className="text-lg md:text-2xl font-bold text-white">
+                {language === 'sw' ? 'Filamu & Video Zingine' : 'Movies & Standalone Titles'}
+              </h2>
+            )}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {standaloneItems.map((video) => (
+                <div id={`video-${video.id}`} key={video.id}>
+                  <VideoCard
+                    video={video}
+                    isWatchLater={watchLater.includes(video.id)}
+                    onToggleWatchLater={toggleWatchLater}
+                    uniformAspect="video"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const renderOrganizedSection = (
     sectionVideos: Video[],
     sectionLabel: string,
@@ -1940,7 +2002,7 @@ const App: React.FC = () => {
                 subcategory={activeSubCategory}
                 customLabel={customCategory}
                 search={searchQuery}
-                resultCount={filteredVideos.length}
+                resultCount={countUniqueTitles(filteredVideos)}
                 loading={isLoadingVideos}
                 onClearSearch={clearSearch}
               />
@@ -2384,18 +2446,7 @@ const App: React.FC = () => {
             ) : currentView === ViewState.ORIGINALS && !searchQuery ? (
               <div className="space-y-2 animate-in fade-in duration-500">
                 {activeSubCategory === 'All' ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {filteredVideos.map((video) => (
-                      <div key={video.id}>
-                        <VideoCard
-                          video={video}
-                          isWatchLater={watchLater.includes(video.id)}
-                          onToggleWatchLater={toggleWatchLater}
-                          uniformAspect="video"
-                        />
-                      </div>
-                    ))}
-                  </div>
+                  renderGroupedBrowseView(filteredVideos, t('nav.originals'))
                 ) : activeSubCategory === 'Micro Dramas' ? (
                   hasMicroDramas ? (
                     renderOrganizedSection(ratingFilteredVideos.filter(isMicroDrama), t('nav.microDramas'), true)
@@ -2410,63 +2461,47 @@ const App: React.FC = () => {
                 ) : activeSubCategory === 'Movies' ? (
                   renderOrganizedSection(filteredVideos, t('nav.movies'), false)
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {filteredVideos.map((video) => (
-                      <div key={video.id}>
-                        <VideoCard
-                          video={video}
-                          isWatchLater={watchLater.includes(video.id)}
-                          onToggleWatchLater={toggleWatchLater}
-                          uniformAspect="video"
-                        />
-                      </div>
-                    ))}
-                  </div>
+                  renderGroupedBrowseView(filteredVideos, activeSubCategory)
                 )}
               </div>
             ) : currentView === ViewState.GENRES && !searchQuery ? (
               <div className="space-y-4 animate-in fade-in duration-500">
                 {activeSubCategory === 'All' ? (
                   genreCarousels.length > 0 ? (
-                    genreCarousels.map(({ genre, videos: genreVideos }) => (
-                      <VideoCarousel
-                        key={genre}
-                        title={`${genre} Stories`}
-                        videos={genreVideos}
-                        watchLaterIds={watchLater}
-                        onToggleWatchLater={toggleWatchLater}
-                        isAuthenticated={isAuthenticated}
-                      />
-                    ))
+                    genreCarousels.map(({ genre, videos: genreVideos }) => {
+                      const genreSeries = genreVideos.filter((v) => Boolean(seriesKey(v)));
+                      const genreStandalone = genreVideos.filter((v) => !seriesKey(v));
+                      return (
+                        <React.Fragment key={genre}>
+                          {genreSeries.length > 0 && (
+                            <SeriesCarousel
+                              title={genreStandalone.length > 0 ? `${genre} Series` : `${genre} Stories`}
+                              videos={genreSeries}
+                              watchLaterIds={watchLater}
+                              onToggleWatchLater={toggleWatchLater}
+                              isAuthenticated={isAuthenticated}
+                              onPlay={openVideo}
+                            />
+                          )}
+                          {genreStandalone.length > 0 && (
+                            <VideoCarousel
+                              title={genreSeries.length > 0 ? `${genre} Movies` : `${genre} Stories`}
+                              videos={genreStandalone}
+                              watchLaterIds={watchLater}
+                              onToggleWatchLater={toggleWatchLater}
+                              isAuthenticated={isAuthenticated}
+                            />
+                          )}
+                        </React.Fragment>
+                      );
+                    })
                   ) : null
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {filteredVideos.map((video) => (
-                      <div id={`video-${video.id}`} key={video.id}>
-                        <VideoCard
-                          video={video}
-                          isWatchLater={watchLater.includes(video.id)}
-                          onToggleWatchLater={toggleWatchLater}
-                          uniformAspect="video"
-                        />
-                      </div>
-                    ))}
-                  </div>
+                  renderGroupedBrowseView(filteredVideos, `${activeSubCategory} Titles`)
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-in slide-in-from-bottom-4 duration-500">
-                {filteredVideos.map((video) => (
-                  <div id={`video-${video.id}`} key={video.id}>
-                    <VideoCard
-                      video={video}
-                      isWatchLater={watchLater.includes(video.id)}
-                      onToggleWatchLater={toggleWatchLater}
-                      uniformAspect="video"
-                    />
-                  </div>
-                ))}
-              </div>
+              renderGroupedBrowseView(filteredVideos)
             )}
 
             {!isLoadingVideos &&
