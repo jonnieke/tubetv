@@ -1367,18 +1367,14 @@ const App: React.FC = () => {
   }, []);
 
   const handleNavigate = (view: ViewStateOrString, category?: string) => {
-    // Route top-nav Movies / Series directly to the Long-Format Cinema landing page (/movies),
-    // and Micro Dramas directly to the Micro Dramas landing page (/).
-    if (view === ViewState.MICRO_DRAMAS && !category) {
-      switchLandingMode('micro-dramas');
-      return;
-    }
-    if (view === ViewState.ORIGINALS && (category === 'Movies' || category === 'Series')) {
+    // Route top-nav Movies to the dedicated /movies Cinema landing page;
+    // keep Micro Dramas (ViewState.MICRO_DRAMAS) and Series (ViewState.ORIGINALS / 'Series') as their own distinct pages.
+    if (view === ViewState.ORIGINALS && category === 'Movies') {
       switchLandingMode('cinema');
       return;
     }
     if (view === ViewState.SETTINGS) {
-      const validTabs: SettingsTabId[] = ['general', 'pass', 'account', 'privacy'];
+      const validTabs: SettingsTabId[] = ['general', 'pass', 'creator', 'account', 'privacy'];
       setSettingsInitialTab(validTabs.includes(category as SettingsTabId) ? (category as SettingsTabId) : 'general');
     }
     if (view === ViewState.ADMIN) {

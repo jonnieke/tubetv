@@ -367,8 +367,21 @@ export default function CinemaNavigation(props: Props) {
             </div>
           </div>
 
+          <button type="button" onClick={() => navigate(ViewState.MICRO_DRAMAS)}>
+            {t('nav.microDramas')}
+          </button>
+          <button type="button" onClick={() => navigate(ViewState.ORIGINALS, 'Series')}>
+            {t('nav.series')}
+          </button>
+          <button type="button" onClick={() => navigate(ViewState.ORIGINALS, 'Movies')}>
+            {t('nav.movies')}
+          </button>
+
           {props.items
-            .filter((item) => ![ViewState.HOME, ViewState.MICRO_DRAMAS].includes(item.id as ViewState))
+            .filter(
+              (item) =>
+                ![ViewState.HOME, ViewState.MICRO_DRAMAS, ViewState.ORIGINALS].includes(item.id as ViewState),
+            )
             .map((item) => (
               <button type="button" key={item.id} onClick={() => navigate(item.id)}>
                 {item.labelKey ? t(item.labelKey as TranslationKey) : item.label}
